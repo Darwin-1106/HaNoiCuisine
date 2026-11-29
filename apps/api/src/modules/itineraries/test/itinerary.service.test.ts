@@ -1,4 +1,4 @@
-// Itinerary service tests: stop count mapping, paging and hiding unpublished restaurants with Prisma mocked
+// Itinerary service tests: stop count mapping, paging, start time and hiding unpublished restaurants with Prisma mocked
 import { describe, expect, it, vi } from 'vitest';
 import { prisma } from '../../../database/prisma.js';
 import { getItineraryBySlug, listItineraries } from '../services/itinerary.service.js';
@@ -37,6 +37,19 @@ describe('getItineraryBySlug', () => {
         db.findUnique.mockResolvedValue(null);
 
         expect(await getItineraryBySlug('khong-co')).toBeNull();
+    });
+
+    it('selects and returns the start time of each stop', async () => {
+        db.findUnique.mockResolvedValue({
+            title: 'Lộ trình',
+            stops: [{ orderNo: 1, timeSlot: 'MORNING', startTime: '07:00', restaurant: null }],
+        } as never);
+
+        const result = await getItineraryBySlug('lo-trinh');
+
+        const args = db.findUnique.mock.calls[0]![0] as { select: { stops: { select: Record<string, unknown> } } };
+        expect(args.select.stops.select).toEqual(expect.objectContaining({ startTime: true }));
+        expect(result?.stops).toEqual([{ orderNo: 1, timeSlot: 'MORNING', startTime: '07:00', restaurant: null }]);
     });
 
     it('hides unpublished restaurants and drops the published flag', async () => {
