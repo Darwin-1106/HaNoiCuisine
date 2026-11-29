@@ -182,13 +182,14 @@ model Itinerary {
 }
 
 model ItineraryStop {
-  id            Int      @id @default(autoincrement())
-  itineraryId   Int
-  orderNo       Int
-  timeSlot      TimeSlot
-  restaurantId  Int?
-  dishId        Int?
-  note          String?  @db.VarChar(500)
+  id           Int      @id @default(autoincrement())
+  itineraryId  Int
+  orderNo      Int
+  timeSlot     TimeSlot
+  startTime    String?  @db.Char(5)
+  restaurantId Int?
+  dishId       Int?
+  note         String?  @db.VarChar(500)
 
   itinerary  Itinerary   @relation(fields: [itineraryId], references: [id], onDelete: Cascade)
   restaurant Restaurant? @relation(fields: [restaurantId], references: [id])
@@ -198,12 +199,12 @@ model ItineraryStop {
 }
 
 model User {
-  id           Int        @id @default(autoincrement())
-  email        String     @unique @db.VarChar(200)
-  passwordHash String     @db.VarChar(255)
-  name         String     @db.VarChar(100)
-  role         Role       @default(USER)
-  createdAt    DateTime   @default(now())
+  id           Int      @id @default(autoincrement())
+  email        String   @unique @db.VarChar(200)
+  passwordHash String   @db.VarChar(255)
+  name         String   @db.VarChar(100)
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now())
 
   articles  Article[]
   reviews   Review[]

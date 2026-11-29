@@ -31,6 +31,7 @@ const detailSelect = {
             id: true,
             orderNo: true,
             timeSlot: true,
+            startTime: true,
             note: true,
             restaurant: { select: { id: true, name: true, slug: true, published: true } },
             dish: { select: { id: true, name: true, slug: true } },
@@ -112,6 +113,39 @@ describe('POST /api/v1/admin/itineraries', () => {
         });
     });
 
+    it('stores the start time of each stop and accepts null to leave it empty', async () => {
+        db.create.mockResolvedValue(stored as never);
+
+        const res = await request(app)
+            .post(path)
+            .set(headers)
+            .send({
+                ...body,
+                stops: [
+                    { timeSlot: 'MORNING', startTime: '07:00', restaurantId: 5 },
+                    { timeSlot: 'EVENING', startTime: null, dishId: 2 },
+                    { timeSlot: 'EVENING', startTime: '23:59', dishId: 3 },
+                ],
+            });
+
+        expect(res.status).toBe(201);
+        expect(db.create).toHaveBeenCalledExactlyOnceWith({
+            data: {
+                title: body.title,
+                slug: body.slug,
+                description: body.description,
+                stops: {
+                    create: [
+                        { timeSlot: 'MORNING', startTime: '07:00', restaurantId: 5, orderNo: 1 },
+                        { timeSlot: 'EVENING', startTime: null, dishId: 2, orderNo: 2 },
+                        { timeSlot: 'EVENING', startTime: '23:59', dishId: 3, orderNo: 3 },
+                    ],
+                },
+            },
+            select: detailSelect,
+        });
+    });
+
     it('creates an itinerary with only the required fields and no stops', async () => {
         db.create.mockResolvedValue({ ...stored, description: null, stops: [] } as never);
 
@@ -135,6 +169,12 @@ describe('POST /api/v1/admin/itineraries', () => {
         ['a text restaurant id', { stops: [{ timeSlot: 'NOON', restaurantId: '5' }] }],
         ['a zero dish id', { stops: [{ timeSlot: 'NOON', dishId: 0 }] }],
         ['a client order number', { stops: [{ timeSlot: 'NOON', dishId: 1, orderNo: 9 }] }],
+        ['an hour past 23', { stops: [{ timeSlot: 'NOON', dishId: 1, startTime: '24:00' }] }],
+        ['minutes past 59', { stops: [{ timeSlot: 'NOON', dishId: 1, startTime: '07:60' }] }],
+        ['a start time without a leading zero', { stops: [{ timeSlot: 'NOON', dishId: 1, startTime: '7:00' }] }],
+        ['a start time without a colon', { stops: [{ timeSlot: 'NOON', dishId: 1, startTime: '0700' }] }],
+        ['a start time with seconds', { stops: [{ timeSlot: 'NOON', dishId: 1, startTime: '07:00:00' }] }],
+        ['a numeric start time', { stops: [{ timeSlot: 'NOON', dishId: 1, startTime: 700 }] }],
         ['a note over 500 characters', { stops: [{ timeSlot: 'NOON', dishId: 1, note: 'a'.repeat(501) }] }],
         ['more than 50 stops', { stops: Array.from({ length: 51 }, () => ({ timeSlot: 'NOON', dishId: 1 })) }],
         ['an unknown field', { id: 9 }],
