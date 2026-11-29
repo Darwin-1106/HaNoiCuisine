@@ -19,6 +19,7 @@ const itineraryDetailSelect = {
         select: {
             orderNo: true,
             timeSlot: true,
+            startTime: true,
             note: true,
             restaurant: {
                 select: {

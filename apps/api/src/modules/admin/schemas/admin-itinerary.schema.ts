@@ -20,6 +20,11 @@ export type ListAdminItinerariesQuery = z.infer<typeof listAdminItinerariesQuery
 const itineraryStop = z
     .strictObject({
         timeSlot: z.enum(['MORNING', 'NOON', 'AFTERNOON', 'EVENING']),
+        startTime: z
+            .string()
+            .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+            .nullable()
+            .optional(),
         restaurantId: z.number().int().min(1).max(2_147_483_647).nullable().optional(),
         dishId: z.number().int().min(1).max(2_147_483_647).nullable().optional(),
         note: z.string().trim().min(1).max(500).nullable().optional(),

@@ -230,16 +230,16 @@ async function main() {
     });
     const stopsCount = await prisma.itineraryStop.count({ where: { itineraryId: itinerary.id } });
     if (stopsCount === 0) {
-        const plan: [number, TimeSlot, string, string][] = [
-            [1, TimeSlot.MORNING, 'pho-thin-lo-duc', 'Bắt đầu ngày mới bằng tô phở nóng.'],
-            [2, TimeSlot.NOON, 'bun-cha-huong-lien', 'Bún chả cho bữa trưa.'],
-            [3, TimeSlot.AFTERNOON, 'ca-phe-giang', 'Nghỉ chân với cà phê trứng.'],
-            [4, TimeSlot.EVENING, 'cha-ca-thang-long', 'Chả cá cho bữa tối.'],
+        const plan: [number, TimeSlot, string, string, string][] = [
+            [1, TimeSlot.MORNING, '07:00', 'pho-thin-lo-duc', 'Bắt đầu ngày mới bằng tô phở nóng.'],
+            [2, TimeSlot.NOON, '11:30', 'bun-cha-huong-lien', 'Bún chả cho bữa trưa.'],
+            [3, TimeSlot.AFTERNOON, '15:00', 'ca-phe-giang', 'Nghỉ chân với cà phê trứng.'],
+            [4, TimeSlot.EVENING, '19:00', 'cha-ca-thang-long', 'Chả cá cho bữa tối.'],
         ];
-        for (const [orderNo, timeSlot, slug, note] of plan) {
+        for (const [orderNo, timeSlot, startTime, slug, note] of plan) {
             const r = await prisma.restaurant.findUniqueOrThrow({ where: { slug } });
             await prisma.itineraryStop.create({
-                data: { itineraryId: itinerary.id, orderNo, timeSlot, restaurantId: r.id, note },
+                data: { itineraryId: itinerary.id, orderNo, timeSlot, startTime, restaurantId: r.id, note },
             });
         }
     }

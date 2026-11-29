@@ -25,6 +25,7 @@ const itineraryDetailSelect = {
             id: true,
             orderNo: true,
             timeSlot: true,
+            startTime: true,
             note: true,
             restaurant: { select: { id: true, name: true, slug: true, published: true } },
             dish: { select: { id: true, name: true, slug: true } },
