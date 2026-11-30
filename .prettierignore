@@ -7,3 +7,7 @@ dist
 package.json
 **/package.json
 package-lock.json
+
+# Next.js build output and generated types
+.next
+**/next-env.d.ts
