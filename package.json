@@ -8,6 +8,7 @@
   ],
   "scripts": {
     "dev:api": "npm run dev -w apps/api",
+    "dev:web": "npm run dev -w apps/web",
     "db:migrate": "npm run prisma:migrate -w apps/api",
     "db:seed": "npm run prisma:seed -w apps/api",
     "test": "npm run test --workspaces --if-present",
@@ -17,6 +18,18 @@
     "format:check": "prettier --check ."
   },
   "devDependencies": {
+    "eslint": "^10.13.0",
     "prettier": "^3.9.10"
+  },
+  "overrides": {
+    "eslint-plugin-import": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-react": {
+      "eslint": "$eslint"
+    }
   }
 }
