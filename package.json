@@ -8,6 +8,7 @@
   ],
   "scripts": {
     "dev:api": "npm run dev -w apps/api",
+    "dev:web": "npm run dev -w apps/web",
     "db:migrate": "npm run prisma:migrate -w apps/api",
     "db:seed": "npm run prisma:seed -w apps/api",
     "test": "npm run test --workspaces --if-present",
