@@ -1,1 +1,58 @@
+/* Global styles: Tailwind, La Table design tokens (colors, fonts, type scale) from the locked Figma v1.0 */
 @import 'tailwindcss';
+
+@theme {
+    --color-page: #f5f1e8;
+    --color-surface: #fffdf7;
+    --color-muted: #ece5d6;
+    --color-brand: #7a5c36;
+    --color-brand-hover: #5f472a;
+    --color-brand-subtle: #efe6d6;
+    --color-accent: #30372f;
+    --color-accent-subtle: #ece5d6;
+    --color-success-subtle: #ddefe6;
+    --color-inverse: #1f241e;
+
+    --color-ink: #30372f;
+    --color-ink-secondary: #5c6559;
+    --color-ink-muted: #66685c;
+    --color-ink-inverse: #fffdf7;
+    --color-ink-inverse-muted: #ddd3bf;
+    --color-ink-brand: #7a5c36;
+    --color-ink-accent: #927044;
+    --color-ink-success: #1f5e43;
+    --color-rating: #927044;
+
+    --color-line: #ddd3bf;
+    --color-line-strong: #c9bda5;
+    --color-line-brand: #927044;
+
+    --text-display: 4.75rem;
+    --text-display--line-height: 1.05;
+    --text-display--letter-spacing: -0.015em;
+    --text-display-s: 2.75rem;
+    --text-display-s--line-height: 1.1;
+    --text-display-s--letter-spacing: -0.01em;
+    --text-heading: 2.75rem;
+    --text-heading--line-height: 1.15;
+    --text-heading--letter-spacing: -0.005em;
+    --text-heading-s: 1.875rem;
+    --text-heading-s--line-height: 1.2;
+    --text-heading-s--letter-spacing: -0.005em;
+    --text-caption: 1.875rem;
+    --text-caption--line-height: 1.3;
+    --text-subheading: 1.625rem;
+    --text-subheading--line-height: 1.3;
+    --text-title: 1.25rem;
+    --text-title--line-height: 1.35;
+    --text-title-s: 0.8125rem;
+    --text-title-s--line-height: 1.35;
+    --text-eyebrow: 0.6875rem;
+    --text-eyebrow--line-height: 1.4;
+    --text-eyebrow--letter-spacing: 0.2em;
+}
+
+@theme inline {
+    --font-sans: var(--font-be-vietnam-pro);
+    --font-serif: var(--font-lora);
+}
