@@ -23,6 +23,12 @@ export const saveAdminDishSeasonBody = z.strictObject({
     bestMonths: z.string().trim().min(1).max(50).nullable(),
 });
 
+export const adminDishTagParams = adminDishParams.extend({
+    tagId: adminDishParams.shape.id,
+});
+
+export const saveAdminDishTagBody = z.strictObject({});
+
 export type SaveAdminDishSeasonBody = z.infer<typeof saveAdminDishSeasonBody>;
 
 export type ListAdminDishesQuery = z.infer<typeof listAdminDishesQuery>;
