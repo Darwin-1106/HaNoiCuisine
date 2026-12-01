@@ -44,6 +44,11 @@ const dishSeasonSelect = {
     bestMonths: true,
 } satisfies Prisma.DishSeasonSelect;
 
+const dishTagSelect = {
+    dishId: true,
+    tagId: true,
+} satisfies Prisma.DishTagSelect;
+
 export async function listAdminDishes({ page, limit, q }: ListAdminDishesQuery) {
     const where: Prisma.DishWhereInput = q ? { name: { contains: q } } : {};
 
@@ -106,4 +111,33 @@ export async function saveAdminDishSeason(dishId: number, seasonId: number, { be
 
 export async function removeAdminDishSeason(dishId: number, seasonId: number) {
     await prisma.dishSeason.deleteMany({ where: { dishId, seasonId } });
+}
+
+export async function saveAdminDishTag(dishId: number, tagId: number) {
+    const key = { dishId, tagId };
+    const save = () =>
+        prisma.dishTag.upsert({
+            where: { dishId_tagId: key },
+            create: key,
+            update: {},
+            select: dishTagSelect,
+        });
+
+    try {
+        return await save().catch((error: unknown) => {
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+                return save();
+            }
+            throw error;
+        });
+    } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
+            return null;
+        }
+        throw error;
+    }
+}
+
+export async function removeAdminDishTag(dishId: number, tagId: number) {
+    await prisma.dishTag.deleteMany({ where: { dishId, tagId } });
 }

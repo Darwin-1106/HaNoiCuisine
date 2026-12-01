@@ -5,9 +5,11 @@ import { z } from 'zod';
 import {
     adminDishParams,
     adminDishSeasonParams,
+    adminDishTagParams,
     createAdminDishBody,
     listAdminDishesQuery,
     saveAdminDishSeasonBody,
+    saveAdminDishTagBody,
     updateAdminDishBody,
 } from '../schemas/admin-dish.schema.js';
 import {
@@ -15,7 +17,9 @@ import {
     getAdminDishById,
     listAdminDishes,
     removeAdminDishSeason,
+    removeAdminDishTag,
     saveAdminDishSeason,
+    saveAdminDishTag,
     updateAdminDish,
 } from '../services/admin-dish.service.js';
 
@@ -128,5 +132,39 @@ export async function removeSeason(req: Request, res: Response) {
 
     const { id, seasonId } = params.data;
     await removeAdminDishSeason(id, seasonId);
+    res.set('Cache-Control', 'no-store').status(204).end();
+}
+
+export async function saveTag(req: Request, res: Response) {
+    const params = adminDishTagParams.safeParse(req.params);
+    if (!params.success) {
+        res.status(400).json({ error: 'Tham số không hợp lệ', details: z.flattenError(params.error) });
+        return;
+    }
+
+    const body = saveAdminDishTagBody.safeParse(req.body);
+    if (!body.success) {
+        res.status(400).json({ error: 'Dữ liệu không hợp lệ', details: z.flattenError(body.error) });
+        return;
+    }
+
+    const { id, tagId } = params.data;
+    const dishTag = await saveAdminDishTag(id, tagId);
+    if (dishTag === null) {
+        res.status(404).json({ error: 'Không tìm thấy món ăn hoặc thẻ' });
+        return;
+    }
+    res.set('Cache-Control', 'no-store').json({ dishTag });
+}
+
+export async function removeTag(req: Request, res: Response) {
+    const params = adminDishTagParams.safeParse(req.params);
+    if (!params.success) {
+        res.status(400).json({ error: 'Tham số không hợp lệ', details: z.flattenError(params.error) });
+        return;
+    }
+
+    const { id, tagId } = params.data;
+    await removeAdminDishTag(id, tagId);
     res.set('Cache-Control', 'no-store').status(204).end();
 }
