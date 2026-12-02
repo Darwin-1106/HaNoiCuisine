@@ -22,6 +22,12 @@ export const saveAdminRestaurantDishBody = z.strictObject({
     signature: z.boolean(),
 });
 
+export const adminRestaurantTagParams = adminRestaurantParams.extend({
+    tagId: adminRestaurantParams.shape.id,
+});
+
+export const saveAdminRestaurantTagBody = z.strictObject({});
+
 export type SaveAdminRestaurantDishBody = z.infer<typeof saveAdminRestaurantDishBody>;
 
 export const restaurantVisibilityBody = z.strictObject({ published: z.boolean() });

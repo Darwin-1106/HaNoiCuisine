@@ -8,6 +8,11 @@ import type {
     UpdateAdminRestaurantBody,
 } from '../schemas/admin-restaurant.schema.js';
 
+const restaurantTagSelect = {
+    restaurantId: true,
+    tagId: true,
+} satisfies Prisma.RestaurantTagSelect;
+
 export async function listAdminRestaurants({ page, limit }: ListAdminRestaurantsQuery) {
     const [items, total] = await Promise.all([
         prisma.restaurant.findMany({
@@ -137,4 +142,33 @@ export async function removeAdminRestaurantDish(restaurantId: number, dishId: nu
     await prisma.restaurantDish.deleteMany({
         where: { restaurantId, dishId },
     });
+}
+
+export async function saveAdminRestaurantTag(restaurantId: number, tagId: number) {
+    const key = { restaurantId, tagId };
+    const save = () =>
+        prisma.restaurantTag.upsert({
+            where: { restaurantId_tagId: key },
+            create: key,
+            update: {},
+            select: restaurantTagSelect,
+        });
+
+    try {
+        return await save().catch((error: unknown) => {
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+                return save();
+            }
+            throw error;
+        });
+    } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
+            return null;
+        }
+        throw error;
+    }
+}
+
+export async function removeAdminRestaurantTag(restaurantId: number, tagId: number) {
+    await prisma.restaurantTag.deleteMany({ where: { restaurantId, tagId } });
 }
