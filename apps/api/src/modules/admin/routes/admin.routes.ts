@@ -28,6 +28,8 @@ adminRouter.patch('/restaurants/:id', asyncHandler(restaurantController.update))
 adminRouter.get('/districts', asyncHandler(districtController.list));
 adminRouter.put('/restaurants/:id/dishes/:dishId', asyncHandler(restaurantController.saveDish));
 adminRouter.delete('/restaurants/:id/dishes/:dishId', asyncHandler(restaurantController.removeDish));
+adminRouter.put('/restaurants/:id/tags/:tagId', asyncHandler(restaurantController.saveTag));
+adminRouter.delete('/restaurants/:id/tags/:tagId', asyncHandler(restaurantController.removeTag));
 adminRouter.get('/articles', asyncHandler(articleController.list));
 adminRouter.get('/articles/:id', asyncHandler(articleController.detail));
 adminRouter.post('/articles', asyncHandler(articleController.create));

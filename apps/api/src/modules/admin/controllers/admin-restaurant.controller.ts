@@ -4,10 +4,12 @@ import { z } from 'zod';
 import {
     adminRestaurantDishParams,
     adminRestaurantParams,
+    adminRestaurantTagParams,
     createAdminRestaurantBody,
     listAdminRestaurantsQuery,
     restaurantVisibilityBody,
     saveAdminRestaurantDishBody,
+    saveAdminRestaurantTagBody,
     updateAdminRestaurantBody,
 } from '../schemas/admin-restaurant.schema.js';
 import {
@@ -15,7 +17,9 @@ import {
     getAdminRestaurantById,
     listAdminRestaurants,
     removeAdminRestaurantDish,
+    removeAdminRestaurantTag,
     saveAdminRestaurantDish,
+    saveAdminRestaurantTag,
     setRestaurantVisibility,
     updateAdminRestaurant,
 } from '../services/admin-restaurant.service.js';
@@ -151,5 +155,39 @@ export async function removeDish(req: Request, res: Response) {
 
     const { id, dishId } = params.data;
     await removeAdminRestaurantDish(id, dishId);
+    res.set('Cache-Control', 'no-store').status(204).end();
+}
+
+export async function saveTag(req: Request, res: Response) {
+    const params = adminRestaurantTagParams.safeParse(req.params);
+    if (!params.success) {
+        res.status(400).json({ error: 'Tham số không hợp lệ', details: z.flattenError(params.error) });
+        return;
+    }
+
+    const body = saveAdminRestaurantTagBody.safeParse(req.body);
+    if (!body.success) {
+        res.status(400).json({ error: 'Dữ liệu không hợp lệ', details: z.flattenError(body.error) });
+        return;
+    }
+
+    const { id, tagId } = params.data;
+    const restaurantTag = await saveAdminRestaurantTag(id, tagId);
+    if (restaurantTag === null) {
+        res.status(404).json({ error: 'Không tìm thấy quán hoặc thẻ' });
+        return;
+    }
+    res.set('Cache-Control', 'no-store').json({ restaurantTag });
+}
+
+export async function removeTag(req: Request, res: Response) {
+    const params = adminRestaurantTagParams.safeParse(req.params);
+    if (!params.success) {
+        res.status(400).json({ error: 'Tham số không hợp lệ', details: z.flattenError(params.error) });
+        return;
+    }
+
+    const { id, tagId } = params.data;
+    await removeAdminRestaurantTag(id, tagId);
     res.set('Cache-Control', 'no-store').status(204).end();
 }
