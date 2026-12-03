@@ -11,6 +11,7 @@ import * as dishController from '../controllers/admin-dish.controller.js';
 import * as recipeController from '../controllers/admin-recipe.controller.js';
 import * as itineraryController from '../controllers/admin-itinerary.controller.js';
 import * as tagController from '../controllers/admin-tag.controller.js';
+import * as seasonController from '../controllers/admin-season.controller.js';
 
 export const adminRouter = Router();
 
@@ -57,3 +58,6 @@ adminRouter.patch('/itineraries/:id', asyncHandler(itineraryController.update));
 adminRouter.get('/tags', asyncHandler(tagController.list));
 adminRouter.post('/tags', asyncHandler(tagController.create));
 adminRouter.patch('/tags/:id', asyncHandler(tagController.update));
+adminRouter.get('/seasons', asyncHandler(seasonController.list));
+adminRouter.post('/seasons', asyncHandler(seasonController.create));
+adminRouter.patch('/seasons/:id', asyncHandler(seasonController.update));
