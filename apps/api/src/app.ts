@@ -15,6 +15,7 @@ import { requireCsrf } from './middlewares/require-csrf.js';
 import { reviewRouter } from './modules/reviews/routes/review.routes.js';
 import { favoriteRouter } from './modules/favorites/routes/favorite.routes.js';
 import { adminRouter } from './modules/admin/routes/admin.routes.js';
+import { lookupRouter } from './modules/lookups/routes/lookup.routes.js';
 
 export function createApp() {
     const app = express();
@@ -45,6 +46,7 @@ export function createApp() {
     app.use('/api/v1/itineraries', itineraryRouter);
     app.use('/api/v1/auth', authRouter);
     app.use('/api/v1', favoriteRouter);
+    app.use('/api/v1', lookupRouter);
     app.use('/api/v1/admin', adminRouter);
 
     app.use((_req, res) => {
