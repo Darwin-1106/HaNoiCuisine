@@ -16,6 +16,7 @@ import { reviewRouter } from './modules/reviews/routes/review.routes.js';
 import { favoriteRouter } from './modules/favorites/routes/favorite.routes.js';
 import { adminRouter } from './modules/admin/routes/admin.routes.js';
 import { lookupRouter } from './modules/lookups/routes/lookup.routes.js';
+import { searchRouter } from './modules/search/routes/search.routes.js';
 
 export function createApp() {
     const app = express();
@@ -47,6 +48,7 @@ export function createApp() {
     app.use('/api/v1/auth', authRouter);
     app.use('/api/v1', favoriteRouter);
     app.use('/api/v1', lookupRouter);
+    app.use('/api/v1/search', searchRouter);
     app.use('/api/v1/admin', adminRouter);
 
     app.use((_req, res) => {
