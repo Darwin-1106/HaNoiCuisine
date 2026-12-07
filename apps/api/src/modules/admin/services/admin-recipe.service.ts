@@ -70,3 +70,8 @@ export async function updateAdminRecipe(id: number, { steps, ingredients, ...fie
     });
     return toAdminRecipe(recipe);
 }
+
+export async function deleteAdminRecipe(id: number): Promise<boolean> {
+    const { count } = await prisma.recipe.deleteMany({ where: { id } });
+    return count > 0;
+}
