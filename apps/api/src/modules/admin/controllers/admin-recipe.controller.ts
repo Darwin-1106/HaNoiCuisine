@@ -10,6 +10,7 @@ import {
 } from '../schemas/admin-recipe.schema.js';
 import {
     createAdminRecipe,
+    deleteAdminRecipe,
     getAdminRecipeById,
     listAdminRecipes,
     updateAdminRecipe,
@@ -95,4 +96,19 @@ export async function update(req: Request, res: Response) {
     } catch (error) {
         sendRecipeWriteError(res, error);
     }
+}
+
+export async function remove(req: Request, res: Response) {
+    const params = adminRecipeParams.safeParse(req.params);
+    if (!params.success) {
+        res.status(400).json({ error: 'Tham số không hợp lệ', details: z.flattenError(params.error) });
+        return;
+    }
+
+    const deleted = await deleteAdminRecipe(params.data.id);
+    if (!deleted) {
+        res.status(404).json({ error: 'Không tìm thấy công thức' });
+        return;
+    }
+    res.set('Cache-Control', 'no-store').status(204).end();
 }
