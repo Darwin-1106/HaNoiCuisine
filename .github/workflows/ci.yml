@@ -49,3 +49,11 @@ jobs:
 
       - name: Build
         run: npm run build -w apps/api
+
+      - name: Build web
+        run: npm run build -w apps/web
+        env:
+          API_BASE_URL: http://127.0.0.1:9
+          SITE_URL: http://localhost:3000
+          MAP_TILE_URL: https://tiles.example.invalid/{z}/{x}/{y}.png
+          MAP_TILE_ATTRIBUTION: Placeholder
