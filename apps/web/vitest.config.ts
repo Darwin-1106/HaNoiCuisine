@@ -1,11 +1,15 @@
-// Vitest config for the web app: jsdom, React plugin, @/ alias from tsconfig and Testing Library setup
+// Vitest config for the web app: jsdom, React plugin, @/ alias, no-op server-only and Testing Library setup
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
     plugins: [react()],
     resolve: {
         tsconfigPaths: true,
+        alias: {
+            'server-only': fileURLToPath(import.meta.resolve('next/dist/compiled/server-only/empty.js')),
+        },
     },
     test: {
         environment: 'jsdom',
