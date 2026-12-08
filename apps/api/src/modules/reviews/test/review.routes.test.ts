@@ -1,4 +1,4 @@
-// Review route tests: authentication, validation, creation and error responses
+// Review route tests: authentication, validation, creating, reading and managing own reviews, error responses
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../../app.js';
@@ -11,6 +11,7 @@ vi.mock('../../auth/services/auth.service.js', () => ({
 
 vi.mock('../services/review.service.js', () => ({
     createReview: vi.fn(),
+    getOwnReview: vi.fn(),
     updateOwnReview: vi.fn(),
     deleteOwnReview: vi.fn(),
 }));
@@ -209,5 +210,56 @@ describe('Manage own review', () => {
             expect(res.status).toBe(404);
             expect(res.body).toEqual({ error: 'Không tìm thấy đánh giá' });
         });
+    });
+});
+
+describe('GET /api/v1/restaurants/:slug/reviews/me', () => {
+    const path = '/api/v1/restaurants/pho-thin/reviews/me';
+
+    it('returns the authenticated user review without caching it', async () => {
+        service.getOwnReview.mockResolvedValue(review);
+
+        const res = await request(app).get(path).set('Cookie', 'token=session-token');
+
+        expect(res.status).toBe(200);
+        expect(res.headers['cache-control']).toBe('no-store');
+        expect(res.body).toEqual({ review: { ...review, createdAt: review.createdAt.toISOString() } });
+        expect(service.getOwnReview).toHaveBeenCalledExactlyOnceWith('pho-thin', user.id);
+    });
+
+    it('returns 404 when the user has not reviewed the restaurant', async () => {
+        service.getOwnReview.mockResolvedValue(null);
+
+        const res = await request(app).get(path).set('Cookie', 'token=session-token');
+
+        expect(res.status).toBe(404);
+        expect(res.headers['cache-control']).toBe('no-store');
+        expect(res.body).toEqual({ error: 'Không tìm thấy đánh giá' });
+    });
+
+    it('rejects a request without a session', async () => {
+        const res = await request(app).get(path);
+
+        expect(res.status).toBe(401);
+        expect(service.getOwnReview).not.toHaveBeenCalled();
+    });
+
+    it('rejects an invalid restaurant slug', async () => {
+        const res = await request(app)
+            .get('/api/v1/restaurants/Pho_Thin/reviews/me')
+            .set('Cookie', 'token=session-token');
+
+        expect(res.status).toBe(400);
+        expect(res.body.error).toBe('Tham số không hợp lệ');
+        expect(service.getOwnReview).not.toHaveBeenCalled();
+    });
+
+    it('returns 500 without exposing internal errors', async () => {
+        service.getOwnReview.mockRejectedValue(new Error('db down'));
+
+        const res = await request(app).get(path).set('Cookie', 'token=session-token');
+
+        expect(res.status).toBe(500);
+        expect(res.body).toEqual({ error: 'Lỗi máy chủ' });
     });
 });

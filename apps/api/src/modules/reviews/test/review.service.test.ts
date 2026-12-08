@@ -2,12 +2,12 @@
 import { Prisma } from '@prisma/client';
 import { describe, expect, it, vi } from 'vitest';
 import { prisma } from '../../../database/prisma.js';
-import { createReview, deleteOwnReview, updateOwnReview } from '../services/review.service.js';
+import { createReview, deleteOwnReview, getOwnReview, updateOwnReview } from '../services/review.service.js';
 
 vi.mock('../../../database/prisma.js', () => ({
     prisma: {
         restaurant: { findFirst: vi.fn() },
-        review: { create: vi.fn(), updateMany: vi.fn(), deleteMany: vi.fn() },
+        review: { create: vi.fn(), findFirst: vi.fn(), updateMany: vi.fn(), deleteMany: vi.fn() },
     },
 }));
 
@@ -117,5 +117,23 @@ describe('deleteOwnReview', () => {
         reviews.deleteMany.mockResolvedValue({ count: 0 });
 
         await expect(deleteOwnReview('pho-thin', 7)).resolves.toBe(false);
+    });
+});
+
+describe('getOwnReview', () => {
+    it('reads only the user review of a published restaurant with public fields', async () => {
+        reviews.findFirst.mockResolvedValue(null);
+
+        expect(await getOwnReview('pho-thin', 7)).toBeNull();
+        expect(reviews.findFirst).toHaveBeenCalledExactlyOnceWith({
+            where: { userId: 7, restaurant: { slug: 'pho-thin', published: true } },
+            select: {
+                id: true,
+                rating: true,
+                comment: true,
+                createdAt: true,
+                user: { select: { name: true } },
+            },
+        });
     });
 });
