@@ -10,6 +10,7 @@ import {
 } from '../schemas/admin-itinerary.schema.js';
 import {
     createAdminItinerary,
+    deleteAdminItinerary,
     getAdminItineraryById,
     listAdminItineraries,
     updateAdminItinerary,
@@ -95,4 +96,19 @@ export async function update(req: Request, res: Response) {
     } catch (error) {
         sendItineraryWriteError(res, error);
     }
+}
+
+export async function remove(req: Request, res: Response) {
+    const params = adminItineraryParams.safeParse(req.params);
+    if (!params.success) {
+        res.status(400).json({ error: 'Tham số không hợp lệ', details: z.flattenError(params.error) });
+        return;
+    }
+
+    const deleted = await deleteAdminItinerary(params.data.id);
+    if (!deleted) {
+        res.status(404).json({ error: 'Không tìm thấy lộ trình' });
+        return;
+    }
+    res.set('Cache-Control', 'no-store').status(204).end();
 }

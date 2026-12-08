@@ -73,3 +73,8 @@ export async function updateAdminItinerary(id: number, { stops, ...fields }: Upd
         select: itineraryDetailSelect,
     });
 }
+
+export async function deleteAdminItinerary(id: number): Promise<boolean> {
+    const { count } = await prisma.itinerary.deleteMany({ where: { id } });
+    return count > 0;
+}
