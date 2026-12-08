@@ -25,6 +25,7 @@
 
     --color-line: #ddd3bf;
     --color-line-strong: #c9bda5;
+    --color-line-input: #8f7f62;
     --color-line-brand: #927044;
 
     --text-display: 4.75rem;
@@ -50,6 +51,11 @@
     --text-eyebrow: 0.6875rem;
     --text-eyebrow--line-height: 1.4;
     --text-eyebrow--letter-spacing: 0.2em;
+
+    --shadow-card: 0 2px 8px rgb(43 29 20 / 0.06), 0 8px 24px rgb(43 29 20 / 0.06);
+    --shadow-raised: 0 12px 32px rgb(43 29 20 / 0.14);
+    --shadow-dialog: 0 24px 60px rgb(31 26 20 / 0.25);
+    --shadow-popover: 0 12px 28px rgb(61 46 31 / 0.16);
 }
 
 @theme inline {

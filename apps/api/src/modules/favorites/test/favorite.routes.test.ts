@@ -1,4 +1,4 @@
-// Favorite route tests: session identity, CSRF, validation and responses
+// Favorite route tests: session identity, CSRF, validation, saved check and responses
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../../app.js';
@@ -8,6 +8,7 @@ import * as favorites from '../services/favorite.service.js';
 vi.mock('../../auth/services/auth.service.js', () => ({ getUserBySessionToken: vi.fn() }));
 vi.mock('../services/favorite.service.js', () => ({
     listFavorites: vi.fn(),
+    isFavorite: vi.fn(),
     saveFavorite: vi.fn(),
     removeFavorite: vi.fn(),
 }));
@@ -103,5 +104,44 @@ describe('Favorites routes', () => {
             ['pho-thin', 7],
             ['pho-thin', 7],
         ]);
+    });
+});
+
+describe('GET /api/v1/restaurants/:slug/favorite', () => {
+    it.each([true, false])('reports whether the session user saved the restaurant: %s', async (saved) => {
+        service.isFavorite.mockResolvedValue(saved);
+
+        const res = await request(app).get(writePath).set('Cookie', 'token=session-token');
+
+        expect(res.status).toBe(200);
+        expect(res.headers['cache-control']).toBe('no-store');
+        expect(res.body).toEqual({ saved });
+        expect(service.isFavorite).toHaveBeenCalledExactlyOnceWith('pho-thin', 7);
+    });
+
+    it('rejects a request without a session', async () => {
+        const res = await request(app).get(writePath);
+
+        expect(res.status).toBe(401);
+        expect(service.isFavorite).not.toHaveBeenCalled();
+    });
+
+    it('rejects an invalid restaurant slug', async () => {
+        const res = await request(app)
+            .get('/api/v1/restaurants/Pho_Thin/favorite')
+            .set('Cookie', 'token=session-token');
+
+        expect(res.status).toBe(400);
+        expect(res.body.error).toBe('Tham số không hợp lệ');
+        expect(service.isFavorite).not.toHaveBeenCalled();
+    });
+
+    it('returns 500 without exposing internal errors', async () => {
+        service.isFavorite.mockRejectedValue(new Error('db down'));
+
+        const res = await request(app).get(writePath).set('Cookie', 'token=session-token');
+
+        expect(res.status).toBe(500);
+        expect(res.body).toEqual({ error: 'Lỗi máy chủ' });
     });
 });

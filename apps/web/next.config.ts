@@ -1,6 +1,19 @@
-// Next.js config: Tailwind through Turbopack and a same-origin /api proxy to the API server
+// Next.js config: Tailwind through Turbopack, a same-origin /api proxy to the API server and security headers
 import type { NextConfig } from 'next';
 import { requireOriginEnv } from './src/lib/env';
+
+const SECURITY_HEADERS = [
+    { key: 'X-Content-Type-Options', value: 'nosniff' },
+    { key: 'X-Frame-Options', value: 'DENY' },
+    { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+    { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+    {
+        key: 'Content-Security-Policy',
+        value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+    },
+];
+
+const HSTS = { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' };
 
 const nextConfig: NextConfig = {
     poweredByHeader: false,
@@ -12,6 +25,10 @@ const nextConfig: NextConfig = {
                 as: '*.css',
             },
         },
+    },
+    async headers() {
+        const headers = process.env.NODE_ENV === 'production' ? [...SECURITY_HEADERS, HSTS] : SECURITY_HEADERS;
+        return [{ source: '/:path*', headers }];
     },
     async rewrites() {
         return [

@@ -1,0 +1,47 @@
+/* Leaflet overrides for the itinerary map: numbered pins, dashed route line and popup text */
+.lo-trinh-map {
+    font-family: var(--font-sans);
+    background: var(--color-muted);
+}
+
+.lo-trinh-map .lo-trinh-pin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    border: 3px solid var(--color-surface);
+    border-radius: 9999px;
+    background: var(--color-brand);
+    color: var(--color-ink-inverse);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    box-shadow: 0 6px 14px rgb(61 46 31 / 0.25);
+    cursor: pointer;
+}
+
+.lo-trinh-map .lo-trinh-pin:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+}
+
+.lo-trinh-map .lo-trinh-route {
+    stroke: var(--color-brand);
+    stroke-width: 4;
+    stroke-dasharray: 10 8;
+    stroke-linecap: round;
+    fill: none;
+}
+
+.lo-trinh-map .leaflet-popup-content {
+    margin: 12px 16px;
+    font-family: var(--font-sans);
+}
+
+.lo-trinh-map .leaflet-popup-content p {
+    margin: 0 0 2px;
+}
+
+.lo-trinh-map .leaflet-popup-content-wrapper {
+    border-radius: 16px;
+}

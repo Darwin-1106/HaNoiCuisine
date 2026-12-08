@@ -1,4 +1,4 @@
-// Review service: create reviews for published restaurants and handle duplicates
+// Review service: create, read, update and delete the user's own review of a published restaurant
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../../database/prisma.js';
 import type { CreateReviewBody, UpdateReviewBody } from '../schemas/review.schema.js';
@@ -38,6 +38,19 @@ export async function createReview(slug: string, userId: number, body: CreateRev
 
         throw error;
     }
+}
+
+export async function getOwnReview(slug: string, userId: number) {
+    return prisma.review.findFirst({
+        where: { userId, restaurant: { slug, published: true } },
+        select: {
+            id: true,
+            rating: true,
+            comment: true,
+            createdAt: true,
+            user: { select: { name: true } },
+        },
+    });
 }
 
 export async function updateOwnReview(slug: string, userId: number, body: UpdateReviewBody) {

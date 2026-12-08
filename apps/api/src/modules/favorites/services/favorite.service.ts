@@ -1,4 +1,4 @@
-// Favorite service: manage saved restaurants for the authenticated user
+// Favorite service: manage and check saved restaurants for the authenticated user
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../../database/prisma.js';
 import type { ListFavoritesQuery } from '../schemas/favorite.schema.js';
@@ -26,6 +26,14 @@ export async function saveFavorite(slug: string, userId: number) {
     }
 
     return true;
+}
+
+export async function isFavorite(slug: string, userId: number) {
+    const count = await prisma.favorite.count({
+        where: { userId, restaurant: { slug, published: true } },
+    });
+
+    return count > 0;
 }
 
 export async function removeFavorite(slug: string, userId: number) {

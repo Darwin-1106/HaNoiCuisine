@@ -1,20 +1,30 @@
-// Site header: logo, main navigation and a menu button that toggles the navigation on small screens
+// Site header: logo, section nav with active marker, search, sign-in or account menu, and the menu drawer button
 'use client';
 
+import { Menu, Search } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
-import { navItems, signInItem } from './nav-items';
+import { useEffect, useId, useRef, useState } from 'react';
+import { buttonClasses } from '@/components/ui/button';
+import { Logo } from './logo';
+import { MenuDrawer } from './menu-drawer';
+import { isActive, navItems, searchItem, signInHref, type HeaderUser } from './nav-items';
+import { UserMenu } from './user-menu';
 
-function isActive(pathname: string, href: string): boolean {
-    return pathname === href || pathname.startsWith(`${href}/`);
-}
+const iconButton =
+    'flex size-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
 
-export function SiteHeader() {
-    const pathname = usePathname();
+export function SiteHeader({ user = null }: { user?: HeaderUser | null }) {
+    const pathname = usePathname() ?? '/';
+    const isHome = pathname === '/';
     const [open, setOpen] = useState(false);
-    const buttonRef = useRef<HTMLButtonElement>(null);
-    const navRef = useRef<HTMLElement>(null);
+    const [openedAt, setOpenedAt] = useState(pathname);
+    const menuButtonRef = useRef<HTMLButtonElement>(null);
+    const drawerId = useId();
+
+    if (open && openedAt !== pathname) {
+        setOpen(false);
+    }
 
     useEffect(() => {
         if (!open) {
@@ -22,67 +32,82 @@ export function SiteHeader() {
         }
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
-                const focusWasInMenu = navRef.current?.contains(document.activeElement) ?? false;
                 setOpen(false);
-                if (focusWasInMenu) {
-                    buttonRef.current?.focus();
-                }
+                menuButtonRef.current?.focus();
             }
         };
         document.addEventListener('keydown', onKeyDown);
         return () => document.removeEventListener('keydown', onKeyDown);
     }, [open]);
 
-    const close = () => setOpen(false);
+    const closeDrawer = (returnFocus: boolean) => {
+        setOpen(false);
+        if (returnFocus) {
+            menuButtonRef.current?.focus();
+        }
+    };
 
     return (
-        <header className="relative z-20 bg-transparent">
-            <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-5">
-                <Link href="/" className="font-serif text-title text-ink" onClick={close}>
-                    HaNoiCuisine
-                </Link>
-                <button
-                    ref={buttonRef}
-                    type="button"
-                    className="rounded-full border border-line-strong px-4 py-1.5 text-sm font-medium text-ink md:hidden"
-                    aria-expanded={open}
-                    aria-controls="site-nav"
-                    onClick={() => setOpen((value) => !value)}
-                >
-                    {open ? 'Đóng' : 'Menu'}
-                </button>
-                <nav
-                    ref={navRef}
-                    id="site-nav"
-                    aria-label="Điều hướng chính"
-                    className={`${open ? 'block' : 'hidden'} absolute inset-x-0 top-full border-b border-line bg-surface px-6 py-4 md:static md:block md:border-0 md:bg-transparent md:p-0`}
-                >
-                    <ul className="flex flex-col gap-3 text-sm font-medium md:flex-row md:items-center md:gap-6">
-                        {navItems.map((item) => (
-                            <li key={item.href}>
-                                <Link
-                                    href={item.href}
-                                    aria-current={isActive(pathname, item.href) ? 'page' : undefined}
-                                    className="text-ink-secondary transition-colors hover:text-ink aria-[current=page]:text-ink-brand"
-                                    onClick={close}
-                                >
-                                    {item.label}
-                                </Link>
-                            </li>
-                        ))}
-                        <li>
-                            <Link
-                                href={signInItem.href}
-                                aria-current={isActive(pathname, signInItem.href) ? 'page' : undefined}
-                                className="inline-block rounded-full border border-line-brand px-4 py-1.5 text-ink-brand transition-colors hover:bg-brand-subtle"
-                                onClick={close}
-                            >
-                                {signInItem.label}
+        <header className="relative z-20">
+            <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-6 px-4 py-3 sm:px-6 md:py-[18px]">
+                <Logo size={isHome ? 'strong' : 'editorial'} />
+                {isHome ? null : (
+                    <nav aria-label="Điều hướng chính" className="hidden xl:block">
+                        <ul className="flex items-center gap-8">
+                            {navItems.map((item) => (
+                                <li key={item.href}>
+                                    <Link
+                                        href={item.href}
+                                        aria-current={isActive(pathname, item.href) ? 'page' : undefined}
+                                        className="group flex flex-col items-center gap-1.5 rounded-sm text-sm font-medium whitespace-nowrap text-ink-secondary transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand aria-[current=page]:font-semibold aria-[current=page]:text-ink-brand"
+                                    >
+                                        {item.label}
+                                        <span
+                                            aria-hidden="true"
+                                            className="h-0.5 w-5 rounded-[1px] bg-transparent group-aria-[current=page]:bg-brand"
+                                        />
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </nav>
+                )}
+                <div className="flex items-center gap-2 md:gap-3">
+                    <Link
+                        href={searchItem.href}
+                        aria-label={searchItem.label}
+                        aria-current={isActive(pathname, searchItem.href) ? 'page' : undefined}
+                        className={iconButton}
+                    >
+                        <Search aria-hidden="true" className="size-5" />
+                    </Link>
+                    <div className="hidden md:block">
+                        {user ? (
+                            <UserMenu user={user} />
+                        ) : (
+                            <Link href={signInHref(pathname)} className={buttonClasses('secondary', 'md')}>
+                                Đăng nhập
                             </Link>
-                        </li>
-                    </ul>
-                </nav>
+                        )}
+                    </div>
+                    <button
+                        ref={menuButtonRef}
+                        type="button"
+                        aria-label="Mở menu"
+                        aria-haspopup="dialog"
+                        aria-expanded={open}
+                        aria-controls={open ? drawerId : undefined}
+                        onClick={() => {
+                            setOpenedAt(pathname);
+                            setOpen(true);
+                        }}
+                        className={`${iconButton} ${isHome ? '' : 'xl:hidden'}`}
+                    >
+                        <Menu aria-hidden="true" className="size-5" />
+                    </button>
+                </div>
             </div>
+            {open ? <MenuDrawer id={drawerId} pathname={pathname} user={user} onClose={closeDrawer} /> : null}
         </header>
     );
 }

@@ -1,8 +1,8 @@
-// Favorite service tests: account isolation, visibility and repeatable writes
+// Favorite service tests: account isolation, visibility, saved check and repeatable writes
 import { Prisma } from '@prisma/client';
 import { describe, expect, it, vi } from 'vitest';
 import { prisma } from '../../../database/prisma.js';
-import { listFavorites, removeFavorite, saveFavorite } from '../services/favorite.service.js';
+import { isFavorite, listFavorites, removeFavorite, saveFavorite } from '../services/favorite.service.js';
 
 vi.mock('../../../database/prisma.js', () => ({
     prisma: {
@@ -85,5 +85,19 @@ describe('Favorites service', () => {
             take: 5,
         });
         expect(favorites.count).toHaveBeenCalledExactlyOnceWith({ where });
+    });
+});
+
+describe('isFavorite', () => {
+    it.each([
+        [1, true],
+        [0, false],
+    ])('counts only the user favorite of a published restaurant (count %s -> %s)', async (count, saved) => {
+        favorites.count.mockResolvedValue(count);
+
+        expect(await isFavorite('pho-thin', 7)).toBe(saved);
+        expect(favorites.count).toHaveBeenCalledExactlyOnceWith({
+            where: { userId: 7, restaurant: { slug: 'pho-thin', published: true } },
+        });
     });
 });
