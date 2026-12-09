@@ -65,3 +65,8 @@ export async function setAdminArticlePublication(id: number, published: boolean)
     const article = await prisma.article.findUnique({ where: { id }, select: { id: true } });
     return article !== null;
 }
+
+export async function deleteAdminArticle(id: number): Promise<boolean> {
+    const { count } = await prisma.article.deleteMany({ where: { id } });
+    return count > 0;
+}

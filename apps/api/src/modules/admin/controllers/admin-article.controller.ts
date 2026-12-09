@@ -4,6 +4,7 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import {
     createAdminArticle,
+    deleteAdminArticle,
     getAdminArticleById,
     listAdminArticles,
     setAdminArticlePublication,
@@ -119,5 +120,20 @@ export async function updatePublication(req: Request, res: Response) {
         return;
     }
 
+    res.set('Cache-Control', 'no-store').status(204).end();
+}
+
+export async function remove(req: Request, res: Response) {
+    const params = adminArticleParams.safeParse(req.params);
+    if (!params.success) {
+        res.status(400).json({ error: 'Tham số không hợp lệ', details: z.flattenError(params.error) });
+        return;
+    }
+
+    const deleted = await deleteAdminArticle(params.data.id);
+    if (!deleted) {
+        res.status(404).json({ error: 'Không tìm thấy bài viết' });
+        return;
+    }
     res.set('Cache-Control', 'no-store').status(204).end();
 }
