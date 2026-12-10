@@ -2,6 +2,7 @@
 'use client';
 
 import { ArrowRight } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useRef, useState, type FocusEvent } from 'react';
 import { buttonClasses } from '@/components/ui/button';
 import { DishDialog } from './dish-dialog';
@@ -18,6 +19,7 @@ export function HomeDishes({ dishes, initialIndex }: HomeDishesProps) {
     const [stopped, setStopped] = useState(false);
     const detailButtonRef = useRef<HTMLButtonElement>(null);
     const dish = dishes[selected];
+    const t = useTranslations('home.dish');
 
     const onBlur = (event: FocusEvent<HTMLDivElement>) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
@@ -51,7 +53,7 @@ export function HomeDishes({ dishes, initialIndex }: HomeDishesProps) {
             >
                 <p className="flex items-center gap-4 text-eyebrow font-medium text-ink-brand uppercase">
                     <span aria-hidden="true" className="hidden h-px w-14 bg-line-strong lg:block" />
-                    {dishEyebrow(dish)}
+                    {dishEyebrow(dish, t)}
                     <span aria-hidden="true" className="hidden h-px w-14 bg-line-strong lg:block" />
                 </p>
                 <h2 id="mon-dang-chon" className="font-serif text-display-s text-ink lg:text-display">
@@ -61,11 +63,11 @@ export function HomeDishes({ dishes, initialIndex }: HomeDishesProps) {
                     ref={detailButtonRef}
                     type="button"
                     aria-haspopup="dialog"
-                    aria-label={`Xem chi tiết ${dish.name}`}
+                    aria-label={t('detailsLabel', { name: dish.name })}
                     onClick={() => setDialogOpen(true)}
                     className={buttonClasses('ghost', 'md')}
                 >
-                    Xem chi tiết
+                    {t('details')}
                     <ArrowRight aria-hidden="true" className="size-4" />
                 </button>
             </section>

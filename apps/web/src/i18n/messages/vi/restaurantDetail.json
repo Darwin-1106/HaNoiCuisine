@@ -1,0 +1,51 @@
+{
+  "meta": {
+    "notFound": "Không tìm thấy quán",
+    "where": "{address}, {district}, Hà Nội.",
+    "fallbackDescription": "{name}: {where} Giờ mở cửa, mức giá và đánh giá."
+  },
+  "coverAlt": "Ảnh quán {name}",
+  "infoLabel": "Thông tin quán",
+  "dishes": {
+    "title": "Món đặc trưng",
+    "signature": "Món ký tên"
+  },
+  "reviews": {
+    "title": "Đánh giá",
+    "summary": "{count} đánh giá · trung bình {average} / 5",
+    "none": "Chưa có đánh giá"
+  },
+  "info": {
+    "address": "Địa chỉ",
+    "openHours": "Giờ mở cửa",
+    "price": "Mức giá",
+    "pricePerPerson": "{price} / người",
+    "phone": "Điện thoại",
+    "directions": "Chỉ đường",
+    "directionsNote": " (mở Google Maps trong thẻ mới)"
+  },
+  "viewer": {
+    "signInPrompt": "<link>Đăng nhập</link> để viết đánh giá và lưu quán yêu thích.",
+    "unavailable": "Chưa tải được đánh giá của bạn. Vui lòng tải lại trang sau."
+  },
+  "favorite": {
+    "save": "Lưu quán",
+    "saved": "Đã lưu vào Yêu thích.",
+    "removed": "Đã bỏ lưu quán.",
+    "viewList": "Xem danh sách"
+  },
+  "problem": {
+    "signIn": "Đăng nhập",
+    "sessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+    "network": "Không kết nối được máy chủ, vui lòng thử lại.",
+    "status": {
+      "badRequest": "Dữ liệu chưa hợp lệ. Vui lòng kiểm tra rồi thử lại.",
+      "forbidden": "Bạn không có quyền thực hiện thao tác này.",
+      "notFound": "Không tìm thấy nội dung này. Có thể nó đã bị xoá.",
+      "conflict": "Dữ liệu vừa thay đổi. Vui lòng tải lại trang rồi thử lại.",
+      "tooManyRequests": "Bạn thao tác quá nhanh. Vui lòng đợi một lát rồi thử lại.",
+      "server": "Máy chủ đang gặp sự cố. Vui lòng thử lại sau.",
+      "generic": "Đã có lỗi xảy ra, vui lòng thử lại."
+    }
+  }
+}

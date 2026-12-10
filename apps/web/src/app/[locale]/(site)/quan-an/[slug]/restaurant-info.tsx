@@ -1,5 +1,6 @@
 // Restaurant info card: address, opening hours, price range, phone and a Google Maps directions link
 import { Clock, MapPin, Phone, Wallet, type LucideIcon } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { buttonClasses } from '@/components/ui/button';
 import type { RestaurantDetail } from '@/lib/api/types';
@@ -23,28 +24,30 @@ export function directionsUrl(restaurant: Pick<RestaurantDetail, 'name' | 'addre
 }
 
 export function RestaurantInfo({ restaurant }: { restaurant: RestaurantDetail }) {
-    const price = formatPriceRange(restaurant.priceMin, restaurant.priceMax);
+    const t = useTranslations('restaurantDetail.info');
+    const locale = useLocale();
+    const price = formatPriceRange(restaurant.priceMin, restaurant.priceMax, locale);
     const phoneHref = restaurant.phone ? restaurant.phone.replace(/[^\d+]/g, '') : '';
     const directions = directionsUrl(restaurant);
 
     return (
         <div className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-4 shadow-raised md:rounded-3xl md:p-6">
             <dl className="flex flex-col gap-3.5 md:gap-5">
-                <InfoRow icon={MapPin} label="Địa chỉ">
+                <InfoRow icon={MapPin} label={t('address')}>
                     {restaurant.address}, {restaurant.district.name}
                 </InfoRow>
                 {restaurant.openHours ? (
-                    <InfoRow icon={Clock} label="Giờ mở cửa">
+                    <InfoRow icon={Clock} label={t('openHours')}>
                         {restaurant.openHours}
                     </InfoRow>
                 ) : null}
                 {price ? (
-                    <InfoRow icon={Wallet} label="Mức giá">
-                        {price} / người
+                    <InfoRow icon={Wallet} label={t('price')}>
+                        {t('pricePerPerson', { price })}
                     </InfoRow>
                 ) : null}
                 {restaurant.phone ? (
-                    <InfoRow icon={Phone} label="Điện thoại">
+                    <InfoRow icon={Phone} label={t('phone')}>
                         {phoneHref ? (
                             <a
                                 href={`tel:${phoneHref}`}
@@ -64,8 +67,8 @@ export function RestaurantInfo({ restaurant }: { restaurant: RestaurantDetail })
                 rel="noopener noreferrer"
                 className={buttonClasses('primary', 'md', 'w-full')}
             >
-                Chỉ đường
-                <span className="sr-only"> (mở Google Maps trong thẻ mới)</span>
+                {t('directions')}
+                <span className="sr-only">{t('directionsNote')}</span>
             </a>
         </div>
     );

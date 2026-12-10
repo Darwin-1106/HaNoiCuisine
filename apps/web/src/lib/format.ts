@@ -1,65 +1,103 @@
-// Vietnamese display helpers: prices, dates, time slots, difficulty, best months, ratings and coordinates
+// Locale-aware display helpers: prices, dates, time slots, difficulty, cook time, best months, scores and coordinates
+import { createTranslator, type Locale } from 'next-intl';
+import en from '@/i18n/messages/en/common.json';
+import vi from '@/i18n/messages/vi/common.json';
 import type { Difficulty, TimeSlot } from './api/types';
 
-const vnd = new Intl.NumberFormat('vi-VN');
+export const INTL_LOCALES: Record<Locale, string> = { vi: 'vi-VN', en: 'en-GB' };
 
-export function formatPrice(value: number): string {
-    return `${vnd.format(value)}đ`;
+export const TIME_ZONE = 'Asia/Ho_Chi_Minh';
+
+const CATALOGS: Record<Locale, typeof vi> = { vi, en };
+
+function createFormatTranslator(locale: Locale) {
+    return createTranslator({ locale, messages: { common: CATALOGS[locale] }, namespace: 'common.format' });
 }
 
-export function formatPriceRange(min: number | null, max: number | null): string | null {
+const translators = new Map<Locale, ReturnType<typeof createFormatTranslator>>();
+
+function formatT(locale: Locale) {
+    let t = translators.get(locale);
+    if (!t) {
+        t = createFormatTranslator(locale);
+        translators.set(locale, t);
+    }
+    return t;
+}
+
+export function formatPrice(value: number, locale: Locale): string {
+    return formatT(locale)('price', { amount: new Intl.NumberFormat(INTL_LOCALES[locale]).format(value) });
+}
+
+export function formatPriceRange(min: number | null, max: number | null, locale: Locale): string | null {
     if (min !== null && max !== null) {
-        return min === max ? formatPrice(min) : `${formatPrice(min)} – ${formatPrice(max)}`;
+        return min === max ? formatPrice(min, locale) : `${formatPrice(min, locale)} – ${formatPrice(max, locale)}`;
     }
     if (min !== null) {
-        return `Từ ${formatPrice(min)}`;
+        return formatT(locale)('priceFrom', { price: formatPrice(min, locale) });
     }
     if (max !== null) {
-        return `Đến ${formatPrice(max)}`;
+        return formatT(locale)('priceTo', { price: formatPrice(max, locale) });
     }
     return null;
 }
 
-export function formatDate(iso: string): string {
-    return new Intl.DateTimeFormat('vi-VN', {
+export function formatDate(iso: string, locale: Locale): string {
+    return new Intl.DateTimeFormat(INTL_LOCALES[locale], {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
-        timeZone: 'Asia/Ho_Chi_Minh',
+        timeZone: TIME_ZONE,
     }).format(new Date(iso));
 }
 
-export const TIME_SLOT_LABELS: Record<TimeSlot, string> = {
-    MORNING: 'Sáng',
-    NOON: 'Trưa',
-    AFTERNOON: 'Chiều',
-    EVENING: 'Tối',
-};
+export function formatScore(value: number, locale: Locale): string {
+    return value.toLocaleString(INTL_LOCALES[locale], { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
 
-export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
-    EASY: 'Dễ',
-    MEDIUM: 'Vừa',
-    HARD: 'Khó',
-};
+export function timeSlotLabel(slot: TimeSlot, locale: Locale): string {
+    return formatT(locale)(`timeSlot.${slot}`);
+}
 
-export function formatBestMonths(bestMonths: string | null): string | null {
+export function difficultyLabel(difficulty: Difficulty, locale: Locale): string {
+    return formatT(locale)(`difficulty.${difficulty}`);
+}
+
+function monthName(month: number, locale: Locale): string {
+    return new Intl.DateTimeFormat(INTL_LOCALES[locale], { month: 'long', timeZone: 'UTC' }).format(
+        Date.UTC(2000, month - 1, 1),
+    );
+}
+
+export function formatBestMonths(bestMonths: string | null, locale: Locale): string | null {
     if (!bestMonths) {
         return null;
     }
     const match = /^\s*(\d{1,2})\s*-\s*(\d{1,2})\s*$/.exec(bestMonths);
-    return match ? `Tháng ${Number(match[1])} – ${Number(match[2])}` : bestMonths;
+    const from = Number(match?.[1]);
+    const to = Number(match?.[2]);
+    if (!match || [from, to].some((month) => month < 1 || month > 12)) {
+        return bestMonths;
+    }
+    return formatT(locale)('bestMonths', {
+        from,
+        to,
+        fromName: monthName(from, locale),
+        toName: monthName(to, locale),
+    });
 }
 
-export function formatCookTime(minutes: number | null): string | null {
+export function formatCookTime(minutes: number | null, locale: Locale): string | null {
     if (minutes === null) {
         return null;
     }
     const hours = Math.floor(minutes / 60);
     const rest = minutes % 60;
+    const t = formatT(locale);
     if (hours === 0) {
-        return `${rest} phút`;
+        return t('minutes', { minutes: rest });
     }
-    return rest === 0 ? `${hours} giờ` : `${hours} giờ ${rest} phút`;
+    return rest === 0 ? t('hours', { hours }) : t('hoursMinutes', { hours, minutes: rest });
 }
 
 export function averageRating(ratings: number[]): number | null {

@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "title": "Guides",
+    "description": "Stories behind the dishes, ordering tips and Hanoi food culture to read before you eat.",
+    "notFound": "Article not found",
+    "fallbackDescription": "“{title}”, a guide to eating in Hanoi."
+  },
+  "list": {
+    "eyebrow": "Guides",
+    "title": "Read before you eat",
+    "resultCount": "{count, plural, one {# article} other {# articles}} for “{q}”",
+    "clearSearch": "Clear search",
+    "emptySearchTitle": "No matching articles found",
+    "emptySearchHint": "Try a shorter keyword, such as “phở” or “phố cổ”.",
+    "emptyTitle": "No articles yet",
+    "pastEnd": "No articles on this page",
+    "firstPage": "Back to the first page",
+    "searchResults": "Search results",
+    "otherArticles": "More articles"
+  },
+  "search": {
+    "label": "Search articles",
+    "placeholder": "Search articles...",
+    "submit": "Search"
+  },
+  "featured": {
+    "label": "Featured",
+    "read": "Read article",
+    "readTitle": ": {title}"
+  },
+  "detail": {
+    "back": "Guides",
+    "byAuthor": "By {name}",
+    "readingTime": "{minutes} min read",
+    "coverAlt": "Cover image for {title}",
+    "more": "More guides"
+  },
+  "markdown": {
+    "newTab": " (opens in a new tab)",
+    "footnotes": "Footnotes",
+    "footnoteBack": "Back to content"
+  }
+}

@@ -2,9 +2,11 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { FoodImage } from '@/components/ui/food-image';
-import { Pagination } from '@/components/ui/pagination';
+import { PaginationNav } from '@/components/ui/pagination';
 import { initials } from './format';
 import { AdminIcon } from './icons';
+
+const PAGINATION_LABELS = { nav: 'Phân trang', previous: 'Trước', next: 'Sau' };
 
 export type DataColumn = { label: string; className?: string; srOnly?: boolean };
 
@@ -175,7 +177,14 @@ export function TableFooter({
     return (
         <div className="flex flex-col gap-3 border-t border-line px-6 py-3.5 sm:flex-row sm:items-center sm:justify-between [&_nav]:mt-0">
             <p className="text-sm/[22px] text-ink-muted">{summary}</p>
-            <Pagination page={page} total={total} limit={limit} basePath={basePath} query={query} />
+            <PaginationNav
+                page={page}
+                total={total}
+                limit={limit}
+                basePath={basePath}
+                query={query}
+                labels={PAGINATION_LABELS}
+            />
         </div>
     );
 }

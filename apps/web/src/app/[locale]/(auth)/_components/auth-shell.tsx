@@ -1,5 +1,7 @@
-// Auth page frame: dark visual panel with the logo and a quote, beside (or above on phones) the centered form card
+// Auth page frame: dark visual panel with the logo and a quote, beside (or above on phones) the form card and language links
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { LanguageSwitcher } from '@/components/layout/language-switcher';
 import { Logo } from '@/components/layout/logo';
 
 type AuthShellProps = {
@@ -11,10 +13,11 @@ type AuthShellProps = {
 };
 
 export function AuthShell({ title, intro, quote, shortQuote, children }: AuthShellProps) {
+    const t = useTranslations('auth.shell');
     return (
         <div className="flex flex-1 flex-col lg:min-h-screen lg:flex-row">
             <section
-                aria-label="Giới thiệu"
+                aria-label={t('intro')}
                 className="relative isolate flex h-60 shrink-0 flex-col justify-end overflow-hidden bg-brand-hover px-5 pb-12 lg:h-auto lg:w-[44%] lg:px-14 lg:pb-16"
             >
                 <div
@@ -38,9 +41,8 @@ export function AuthShell({ title, intro, quote, shortQuote, children }: AuthShe
                         <p className="text-base/[26px] text-ink-secondary">{intro}</p>
                     </div>
                     {children}
-                    <p className="text-center text-xs font-medium tracking-[0.2px] text-ink-muted">
-                        Phiên đăng nhập được bảo vệ bằng cookie an toàn. Bạn có thể đăng xuất mọi lúc.
-                    </p>
+                    <p className="text-center text-xs font-medium tracking-[0.2px] text-ink-muted">{t('cookieNote')}</p>
+                    <LanguageSwitcher localizeNext className="flex justify-center" />
                 </div>
             </div>
         </div>

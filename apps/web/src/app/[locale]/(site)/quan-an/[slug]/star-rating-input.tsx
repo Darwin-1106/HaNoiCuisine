@@ -2,6 +2,7 @@
 'use client';
 
 import { Star } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
 const STARS = [1, 2, 3, 4, 5];
@@ -13,6 +14,7 @@ type StarRatingInputProps = {
 };
 
 export function StarRatingInput({ value, onChange, error }: StarRatingInputProps) {
+    const t = useTranslations('reviews.form');
     const name = useId();
     const errorId = `${name}-error`;
     const [hovered, setHovered] = useState(0);
@@ -20,7 +22,7 @@ export function StarRatingInput({ value, onChange, error }: StarRatingInputProps
 
     return (
         <fieldset aria-describedby={error ? errorId : undefined} className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-semibold text-ink">Số sao</legend>
+            <legend className="mb-2 text-sm font-semibold text-ink">{t('rating')}</legend>
             <div className="flex gap-1" onMouseLeave={() => setHovered(0)}>
                 {STARS.map((star) => (
                     <label
@@ -41,7 +43,7 @@ export function StarRatingInput({ value, onChange, error }: StarRatingInputProps
                             size={28}
                             className={star <= shown ? 'fill-rating text-rating' : 'text-line-input'}
                         />
-                        <span className="sr-only">{star} sao</span>
+                        <span className="sr-only">{t('star', { count: star })}</span>
                     </label>
                 ))}
             </div>

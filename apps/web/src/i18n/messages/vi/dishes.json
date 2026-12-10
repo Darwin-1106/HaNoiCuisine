@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "title": "Món ăn",
+    "description": "Tra cứu món ăn Hà Nội theo tên và theo mùa, kèm quán bán và công thức nấu.",
+    "detailDescription": "{name}: quán bán, mùa ngon nhất và công thức nấu.",
+    "notFound": "Không tìm thấy món ăn"
+  },
+  "list": {
+    "title": "Món ăn Hà Nội",
+    "search": "Tìm món ăn",
+    "placeholder": "Tìm theo tên món...",
+    "submit": "Tìm kiếm",
+    "seasonFilter": "Lọc theo mùa",
+    "allSeasons": "Tất cả mùa",
+    "results": "Danh sách món",
+    "count": "{count} món",
+    "matching": "{count, plural, other {phù hợp bộ lọc}}",
+    "emptyTitle": "Không tìm thấy món phù hợp",
+    "clearFilters": "Xoá bộ lọc",
+    "emptyAll": "Danh sách món đang được cập nhật."
+  },
+  "card": {
+    "restaurants": "Xem quán bán món này",
+    "restaurantsLabel": "Xem quán bán món {name}"
+  },
+  "detail": {
+    "seasons": "Mùa ngon nhất",
+    "tags": "Thẻ",
+    "story": "Câu chuyện món ăn",
+    "restaurants": "Quán bán món này",
+    "findRestaurants": "Tìm trong danh sách quán",
+    "signature": "Món ký tên",
+    "noRestaurants": "Chưa có quán nào bán món này trong danh sách.",
+    "recipes": "Công thức nấu",
+    "servings": "{count} người"
+  }
+}

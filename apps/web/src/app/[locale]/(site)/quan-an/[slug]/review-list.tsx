@@ -1,7 +1,8 @@
 // Public review list for a restaurant: newest first, initials avatar, stars, comment and a relative date
+import { useLocale, useTranslations, type Locale } from 'next-intl';
 import { RatingStars } from '@/components/ui/rating-stars';
 import type { Review } from '@/lib/api/types';
-import { formatDate } from '@/lib/format';
+import { formatDate, INTL_LOCALES } from '@/lib/format';
 
 const UNITS: Array<{ unit: Intl.RelativeTimeFormatUnit; seconds: number }> = [
     { unit: 'year', seconds: 365 * 86_400 },
@@ -12,15 +13,19 @@ const UNITS: Array<{ unit: Intl.RelativeTimeFormatUnit; seconds: number }> = [
     { unit: 'minute', seconds: 60 },
 ];
 
-const relative = new Intl.RelativeTimeFormat('vi', { numeric: 'always' });
-
-export function formatRelativeDate(iso: string, now: Date = new Date()): string {
+export function formatRelativeDate(iso: string, locale: Locale, justNow: string, now: Date = new Date()): string {
     const elapsed = Math.max(0, Math.floor((now.getTime() - new Date(iso).getTime()) / 1000));
     if (elapsed >= UNITS[0].seconds) {
-        return formatDate(iso);
+        return formatDate(iso, locale);
     }
     const match = UNITS.find((item) => elapsed >= item.seconds);
-    return match ? relative.format(-Math.floor(elapsed / match.seconds), match.unit) : 'Vừa xong';
+    if (!match) {
+        return justNow;
+    }
+    return new Intl.RelativeTimeFormat(INTL_LOCALES[locale], { numeric: 'always' }).format(
+        -Math.floor(elapsed / match.seconds),
+        match.unit,
+    );
 }
 
 export function initials(name: string): string {
@@ -34,13 +39,15 @@ export function initials(name: string): string {
 }
 
 export function ReviewList({ reviews, now }: { reviews: Review[]; now?: Date }) {
+    const t = useTranslations('reviews.list');
+    const locale = useLocale();
     if (reviews.length === 0) {
-        return <p className="py-5 text-base/[26px] text-ink-secondary">Chưa có đánh giá nào cho quán này.</p>;
+        return <p className="py-5 text-base/[26px] text-ink-secondary">{t('empty')}</p>;
     }
     const sorted = [...reviews].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
 
     return (
-        <ul aria-label="Danh sách đánh giá" className="flex flex-col">
+        <ul aria-label={t('label')} className="flex flex-col">
             {sorted.map((review) => (
                 <li key={review.id} className="flex gap-4 border-b border-line py-5">
                     <span
@@ -55,10 +62,10 @@ export function ReviewList({ reviews, now }: { reviews: Review[]; now?: Date }) 
                             <RatingStars value={review.rating} />
                             <time
                                 dateTime={review.createdAt}
-                                title={formatDate(review.createdAt)}
+                                title={formatDate(review.createdAt, locale)}
                                 className="text-xs font-medium tracking-[0.2px] text-ink-muted"
                             >
-                                {formatRelativeDate(review.createdAt, now)}
+                                {formatRelativeDate(review.createdAt, locale, t('justNow'), now)}
                             </time>
                         </div>
                         {review.comment ? (

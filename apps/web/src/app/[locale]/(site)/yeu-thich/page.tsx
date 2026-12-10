@@ -1,12 +1,17 @@
 // Saved restaurants of the signed-in reader, paginated, with a remove button on each card
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { redirect, unstable_rethrow } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+import { signInHref } from '@/components/layout/nav-items';
+import { pageMetadata } from '@/components/seo/page-metadata';
 import { buttonClasses } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
 import { PageHeader } from '@/components/ui/page-header';
 import { Pagination } from '@/components/ui/pagination';
 import { EmptyState, ErrorState } from '@/components/ui/states';
+import { resolveLocale, type LocaleParams } from '@/i18n/locale';
+import { Link } from '@/i18n/navigation';
+import { localizedPath } from '@/i18n/paths';
 import { apiGetAsUser } from '@/lib/api/server';
 import type { FavoriteItem, Page } from '@/lib/api/types';
 import { getCurrentUser } from '@/lib/auth';
@@ -16,15 +21,18 @@ import { FavoriteList } from './favorite-list';
 export const dynamic = 'force-dynamic';
 
 const FAVORITES_LIMIT = 12;
-const SIGN_IN = '/dang-nhap?next=%2Fyeu-thich';
+const FAVORITES_PATH = '/yeu-thich';
 
-export const metadata: Metadata = {
-    title: 'Quán yêu thích',
-    description: 'Những quán ăn bạn đã lưu trên HaNoiCuisine.',
-    robots: { index: false, follow: false },
-};
+export async function generateMetadata({ params }: { params: LocaleParams }): Promise<Metadata> {
+    const locale = await resolveLocale(params);
+    const t = await getTranslations({ locale, namespace: 'favorites.meta' });
+    return {
+        ...pageMetadata({ title: t('title'), description: t('description'), path: FAVORITES_PATH, locale }),
+        robots: { index: false, follow: false },
+    };
+}
 
-type PageProps = { searchParams: Promise<SearchParams> };
+type PageProps = { params: LocaleParams; searchParams: Promise<SearchParams> };
 
 type Loaded = { status: 'ok'; data: Page<FavoriteItem> } | { status: 'signed-out' } | { status: 'error' };
 
@@ -42,32 +50,38 @@ async function loadFavorites(page: number): Promise<Loaded> {
 }
 
 export default async function FavoritesPage(props: PageProps) {
+    const locale = await resolveLocale(props.params);
     const page = getPage(await props.searchParams);
     const loaded = await loadFavorites(page);
     if (loaded.status === 'signed-out') {
-        redirect(SIGN_IN);
+        redirect(localizedPath(signInHref(FAVORITES_PATH, locale), locale));
     }
+    const t = await getTranslations('favorites.page');
 
     return (
         <Container className="pb-16 md:pb-24">
             <PageHeader
-                eyebrow="Tài khoản"
-                title="Quán yêu thích"
-                lead={loaded.status === 'ok' && loaded.data.total > 0 ? `${loaded.data.total} quán đã lưu` : undefined}
+                eyebrow={t('eyebrow')}
+                title={t('title')}
+                lead={
+                    loaded.status === 'ok' && loaded.data.total > 0
+                        ? t('count', { count: loaded.data.total })
+                        : undefined
+                }
             />
             {loaded.status === 'error' ? (
                 <ErrorState />
             ) : loaded.data.total === 0 ? (
-                <EmptyState title="Bạn chưa lưu quán nào">
-                    <p>Bấm “Lưu quán” trên trang một quán để thêm vào đây.</p>
+                <EmptyState title={t('emptyTitle')}>
+                    <p>{t('emptyHint')}</p>
                     <Link href="/quan-an" className={buttonClasses('primary', 'md', 'mt-6')}>
-                        Khám phá quán ăn
+                        {t('explore')}
                     </Link>
                 </EmptyState>
             ) : loaded.data.items.length === 0 ? (
-                <EmptyState title="Trang này không có quán nào">
-                    <Link href="/yeu-thich" className={buttonClasses('secondary', 'md', 'mt-6')}>
-                        Về trang đầu
+                <EmptyState title={t('pastEnd')}>
+                    <Link href={FAVORITES_PATH} className={buttonClasses('secondary', 'md', 'mt-6')}>
+                        {t('firstPage')}
                     </Link>
                 </EmptyState>
             ) : (
@@ -77,7 +91,7 @@ export default async function FavoritesPage(props: PageProps) {
                         page={loaded.data.page}
                         total={loaded.data.total}
                         limit={loaded.data.limit}
-                        basePath="/yeu-thich"
+                        basePath={FAVORITES_PATH}
                     />
                 </>
             )}

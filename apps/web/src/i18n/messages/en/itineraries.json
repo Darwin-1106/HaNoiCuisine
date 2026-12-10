@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "title": "Food itineraries",
+    "description": "One-day food itineraries in Hanoi: what to eat and where, from morning to night.",
+    "notFound": "Itinerary not found",
+    "fallbackDescription": "A Hanoi food itinerary with {count, plural, one {# stop} other {# stops}}."
+  },
+  "list": {
+    "eyebrow": "Itineraries",
+    "title": "Food itineraries",
+    "lead": "What to eat and where, for every part of the day.",
+    "emptyTitle": "No itineraries yet",
+    "emptyMessage": "New itineraries are coming soon.",
+    "pastEnd": "No itineraries on this page",
+    "firstPage": "Back to the first page",
+    "featured": "Featured itinerary",
+    "view": "View itinerary",
+    "others": "More itineraries",
+    "all": "All itineraries"
+  },
+  "stats": {
+    "stopsLabel": "Number of stops",
+    "stops": "{count, plural, one {# stop} other {# stops}}",
+    "timeLabel": "Time"
+  },
+  "slot": {
+    "MORNING": "Morning",
+    "NOON": "Noon",
+    "AFTERNOON": "Afternoon",
+    "EVENING": "Evening"
+  },
+  "detail": {
+    "breadcrumb": "Itineraries",
+    "stops": "Stops",
+    "noStops": "This itinerary has no stops yet.",
+    "address": "Address: ",
+    "recommended": "What to order:"
+  },
+  "map": {
+    "title": "Itinerary map",
+    "missing": "{count, plural, one {# stop has} other {# stops have}} no location on the map yet.",
+    "loading": "Loading map…",
+    "region": "Map of the stops",
+    "marker": "Stop {number}: {name}"
+  }
+}

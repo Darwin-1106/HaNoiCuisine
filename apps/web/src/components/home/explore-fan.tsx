@@ -1,6 +1,7 @@
 // Half-open folding fan of five linked paper panels, drawn in SVG for desktop and mobile
-import Link from 'next/link';
 import { BookOpen, Leaf, Newspaper, Route, Store, type LucideIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import {
     FAN_PANELS,
     FAN_START,
@@ -108,6 +109,7 @@ function FanSvg({ variant }: { variant: FanVariant }) {
     const titleArcId = `fan-title-arc-${id}`;
     const numberArcId = `fan-number-arc-${id}`;
     const motifId = `fan-motif-${id}`;
+    const t = useTranslations('home.fan.panels');
 
     return (
         <svg viewBox={`0 0 ${variant.width} ${variant.height}`} className={`home-fan ${variant.className}`}>
@@ -148,9 +150,11 @@ function FanSvg({ variant }: { variant: FanVariant }) {
                 const Icon = PANEL_ICONS[index];
                 const iconCenter = pointAt(cx, cy, variant.iconRadius, mid);
                 const chipCenter = pointAt(cx, cy, variant.chipRadius, mid);
-                const chipWidth = Math.round(panel.teaser.length * 7.6 + 28);
+                const title = t(`${panel.key}.title`);
+                const teaser = t(`${panel.key}.teaser`);
+                const chipWidth = Math.round(teaser.length * 7.6 + 28);
                 return (
-                    <Link key={panel.href} href={panel.href} aria-label={panel.title} className="home-fan-panel">
+                    <Link key={panel.href} href={panel.href} aria-label={title} className="home-fan-panel">
                         <path d={wedge} className={PANEL_FILLS[index]} />
                         <path d={wedge} fill={`url(#${motifId})`} className="home-fan-motif" />
                         <path d={wedge} className="home-fan-wash" />
@@ -180,13 +184,13 @@ function FanSvg({ variant }: { variant: FanVariant }) {
                                     textAnchor="middle"
                                     className="fill-ink-brand font-sans text-sm font-semibold"
                                 >
-                                    {panel.teaser}
+                                    {teaser}
                                 </text>
                             </g>
                         ) : null}
                         <text aria-hidden="true" className={`home-fan-title fill-ink font-serif ${variant.titleClass}`}>
                             <textPath href={`#${titleArcId}`} startOffset={arcOffsetPercent(mid)} textAnchor="middle">
-                                {panel.title}
+                                {title}
                             </textPath>
                         </text>
                         <text
@@ -264,6 +268,8 @@ function FanSvg({ variant }: { variant: FanVariant }) {
 }
 
 export function ExploreFan() {
+    const t = useTranslations('home.fan');
+
     return (
         <section
             aria-labelledby="kham-pha-ha-noi"
@@ -274,7 +280,7 @@ export function ExploreFan() {
                 className="flex items-center gap-4 text-eyebrow font-medium text-ink-brand uppercase"
             >
                 <span aria-hidden="true" className="hidden h-px w-14 bg-line-strong lg:block" />
-                Khám phá Hà Nội
+                {t('title')}
                 <span aria-hidden="true" className="hidden h-px w-14 bg-line-strong lg:block" />
             </h2>
             <nav aria-labelledby="kham-pha-ha-noi" className="flex w-full justify-center">

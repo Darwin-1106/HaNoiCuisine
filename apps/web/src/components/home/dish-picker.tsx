@@ -2,6 +2,7 @@
 'use client';
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { PICKER_PAGE_SIZE, type HomeDish } from './home-data';
@@ -41,6 +42,7 @@ export function DishPicker({ dishes, selected, onSelect }: DishPickerProps) {
     const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
     const pendingFocus = useRef<number | null>(null);
     const stripRef = useRef<HTMLDivElement>(null);
+    const t = useTranslations('home.picker');
     const tabStop = Math.floor(selected / PICKER_PAGE_SIZE) === page ? selected : page * PICKER_PAGE_SIZE;
 
     useEffect(() => {
@@ -92,11 +94,13 @@ export function DishPicker({ dishes, selected, onSelect }: DishPickerProps) {
         >
             <div className="flex items-baseline justify-between pr-5 pl-1 lg:px-0">
                 <h2 id="chon-mon" className="text-base/[26px] text-ink-secondary">
-                    Hôm nay, bạn muốn <span className="font-semibold text-ink">ăn gì?</span>
+                    {t.rich('title', {
+                        strong: (chunks) => <span className="font-semibold text-ink">{chunks}</span>,
+                    })}
                 </h2>
                 {pageCount > 1 ? (
                     <p className="hidden text-eyebrow font-medium text-ink-muted uppercase lg:block">
-                        Trang {pad(page + 1)} / {pad(pageCount)}
+                        {t('page', { page: pad(page + 1), total: pad(pageCount) })}
                     </p>
                 ) : null}
             </div>
@@ -109,7 +113,7 @@ export function DishPicker({ dishes, selected, onSelect }: DishPickerProps) {
                         className={`${pageNavClass} hidden lg:inline-flex`}
                     >
                         <ChevronLeft aria-hidden="true" className="size-[18px]" />
-                        <span className="sr-only">Trang món trước</span>
+                        <span className="sr-only">{t('previous')}</span>
                     </button>
                 ) : null}
                 <div
@@ -152,7 +156,7 @@ export function DishPicker({ dishes, selected, onSelect }: DishPickerProps) {
                         className={`${pageNavClass} hidden lg:inline-flex`}
                     >
                         <ChevronRight aria-hidden="true" className="size-[18px]" />
-                        <span className="sr-only">Trang món sau</span>
+                        <span className="sr-only">{t('next')}</span>
                     </button>
                 ) : null}
             </div>

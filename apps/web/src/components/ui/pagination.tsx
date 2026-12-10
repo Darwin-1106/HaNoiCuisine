@@ -1,5 +1,9 @@
-// Link-based pagination that keeps the current filters in the query string
+// Link-based pagination that keeps the current filters in the query string, with a translated public-site wrapper
 import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
+import { localizedPath } from '@/i18n/paths';
+
+export type PaginationLabels = { nav: string; previous: string; next: string };
 
 type PaginationProps = {
     page: number;
@@ -23,7 +27,14 @@ function pageHref(basePath: string, query: Record<string, string | undefined>, p
     return search ? `${basePath}?${search}` : basePath;
 }
 
-export function Pagination({ page, total, limit, basePath, query = {} }: PaginationProps) {
+export function PaginationNav({
+    page,
+    total,
+    limit,
+    basePath,
+    query = {},
+    labels,
+}: PaginationProps & { labels: PaginationLabels }) {
     const totalPages = Math.max(1, Math.ceil(total / limit));
     if (totalPages <= 1) {
         return null;
@@ -32,14 +43,14 @@ export function Pagination({ page, total, limit, basePath, query = {} }: Paginat
     const linkClass = 'inline-flex min-w-9 items-center justify-center rounded-full px-3 py-1.5 text-sm';
 
     return (
-        <nav aria-label="Phân trang" className="mt-10 flex items-center justify-center gap-1">
+        <nav aria-label={labels.nav} className="mt-10 flex items-center justify-center gap-1">
             {page > 1 ? (
                 <Link
                     href={pageHref(basePath, query, page - 1)}
                     className={`${linkClass} text-ink-secondary hover:bg-muted`}
                     rel="prev"
                 >
-                    Trước
+                    {labels.previous}
                 </Link>
             ) : null}
             {pages.map((value) => (
@@ -58,9 +69,17 @@ export function Pagination({ page, total, limit, basePath, query = {} }: Paginat
                     className={`${linkClass} text-ink-secondary hover:bg-muted`}
                     rel="next"
                 >
-                    Sau
+                    {labels.next}
                 </Link>
             ) : null}
         </nav>
     );
+}
+
+export function Pagination(props: PaginationProps) {
+    const t = useTranslations('common.pagination');
+    const locale = useLocale();
+    const labels = { nav: t('label'), previous: t('previous'), next: t('next') };
+
+    return <PaginationNav {...props} basePath={localizedPath(props.basePath, locale)} labels={labels} />;
 }

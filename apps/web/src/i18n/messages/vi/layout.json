@@ -1,0 +1,38 @@
+{
+  "skipLink": "Bỏ qua đến nội dung",
+  "nav": {
+    "home": "Trang chủ",
+    "restaurants": "Quán ăn",
+    "seasonal": "Món theo mùa",
+    "recipes": "Công thức",
+    "guides": "Cẩm nang",
+    "itineraries": "Lộ trình 1 ngày",
+    "search": "Tìm kiếm",
+    "signIn": "Đăng nhập",
+    "favorites": "Yêu thích",
+    "admin": "Quản trị"
+  },
+  "header": {
+    "mainNav": "Điều hướng chính",
+    "openMenu": "Mở menu"
+  },
+  "drawer": {
+    "label": "Menu",
+    "close": "Đóng menu",
+    "nav": "Menu chính",
+    "greeting": "Xin chào, <strong>{name}</strong>"
+  },
+  "account": {
+    "button": "Tài khoản {name}",
+    "menu": "Tài khoản",
+    "signOut": "Đăng xuất",
+    "signingOut": "Đang đăng xuất…",
+    "signOutError": "Chưa đăng xuất được, vui lòng thử lại."
+  },
+  "footer": {
+    "copyright": "© 2026 HàNội Cuisine. Dự án cá nhân về ẩm thực Hà Nội."
+  },
+  "language": {
+    "label": "Ngôn ngữ"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "title": "Seasonal dishes",
+    "description": "The best Hanoi dishes for spring, summer, autumn and winter, and when to enjoy them."
+  },
+  "title": "Seasonal dishes",
+  "eyebrow": "Seasonal dishes",
+  "picker": "Choose a season",
+  "names": {
+    "xuan": "Spring",
+    "ha": "Summer",
+    "thu": "Autumn",
+    "dong": "Winter"
+  },
+  "labels": {
+    "xuan": "Spring",
+    "ha": "Summer",
+    "thu": "Autumn",
+    "dong": "Winter"
+  },
+  "label": "{name}",
+  "headlines": {
+    "xuan": "Spring in Hanoi: what to eat for something fresh?",
+    "ha": "Summer in Hanoi: what to eat to cool down?",
+    "thu": "Autumn in Hanoi: what to eat for fragrant flavours?",
+    "dong": "Winter in Hanoi: what to eat to stay warm?"
+  },
+  "headline": "{label} in Hanoi: what to eat?",
+  "summary": {
+    "count": "{count, plural, one {# dish} other {# dishes}}",
+    "fit": "for {season}",
+    "months": "best from {fromName} to {toName}"
+  },
+  "empty": {
+    "title": "No dishes for {season} yet",
+    "message": "Choose another season or <link>browse all dishes</link>."
+  },
+  "noSeasons": {
+    "title": "No seasons yet",
+    "message": "The season list is being updated."
+  }
+}

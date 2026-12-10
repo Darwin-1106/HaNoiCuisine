@@ -1,11 +1,35 @@
-// Form-level error box for the auth forms and the mapping from a failed request to a safe Vietnamese message
+// Form-level error box for the auth forms and the mapping from a failed request to a catalogue message key
 import { CircleAlert } from 'lucide-react';
 import { ApiError } from '@/lib/api/errors';
 
-export const NETWORK_ERROR = 'Không kết nối được máy chủ, vui lòng thử lại.';
+export type SubmitErrorKey =
+    | 'network'
+    | 'invalidData'
+    | 'invalidCredentials'
+    | 'emailTaken'
+    | 'forbidden'
+    | 'tooManyLogins'
+    | 'tooManyRegistrations'
+    | 'generic';
 
-export function submitErrorMessage(error: unknown): string {
-    return error instanceof ApiError ? error.message : NETWORK_ERROR;
+export function submitErrorKey(error: unknown, form: 'login' | 'register'): SubmitErrorKey {
+    if (!(error instanceof ApiError)) {
+        return 'network';
+    }
+    switch (error.status) {
+        case 400:
+            return 'invalidData';
+        case 401:
+            return form === 'login' ? 'invalidCredentials' : 'generic';
+        case 403:
+            return 'forbidden';
+        case 409:
+            return form === 'register' ? 'emailTaken' : 'generic';
+        case 429:
+            return form === 'login' ? 'tooManyLogins' : 'tooManyRegistrations';
+        default:
+            return 'generic';
+    }
 }
 
 export function FormAlert({ message }: { message: string | null }) {

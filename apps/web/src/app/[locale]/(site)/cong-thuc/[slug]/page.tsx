@@ -1,8 +1,8 @@
 // Recipe detail page: hero with cook facts, ingredient checklist with steps, and other recipes
 import { ArrowRight, Clock, Flame, Users } from 'lucide-react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { JsonLd } from '@/components/seo/json-ld';
 import { NOINDEX, pageMetadata } from '@/components/seo/page-metadata';
@@ -10,9 +10,13 @@ import { recipeJsonLd } from '@/components/seo/structured-data';
 import { buttonClasses } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
 import { FoodImage } from '@/components/ui/food-image';
+import { contentLang } from '@/i18n/content';
+import { resolveLocale } from '@/i18n/locale';
+import { Link } from '@/i18n/navigation';
+import { localizedPath } from '@/i18n/paths';
 import { getRecipe, listRecipes } from '@/lib/api/public';
 import type { RecipeSummary } from '@/lib/api/types';
-import { DIFFICULTY_LABELS, formatCookTime } from '@/lib/format';
+import { difficultyLabel, formatCookTime } from '@/lib/format';
 import { getSlug } from '@/lib/search-params';
 import { absoluteUrl } from '@/lib/site-url';
 import { Breadcrumb } from '../breadcrumb';
@@ -22,7 +26,7 @@ import { RecipeGuide } from './recipe-guide';
 
 export const dynamic = 'force-dynamic';
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ locale: string; slug: string }> };
 
 async function loadRecipe(params: Props['params']) {
     const slug = getSlug(await params, 'slug');
@@ -39,14 +43,21 @@ async function loadOtherRecipes(currentSlug: string): Promise<RecipeSummary[]> {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const locale = await resolveLocale(params);
+    const t = await getTranslations({ locale, namespace: 'recipes.detail' });
     const recipe = await loadRecipe(params);
     if (!recipe) {
-        return { title: 'Không tìm thấy công thức', robots: NOINDEX };
+        return { title: t('notFound'), robots: NOINDEX };
     }
     return pageMetadata({
         title: recipe.title,
-        description: `${recipe.title}: nguyên liệu và các bước nấu ${recipe.dish.name} tại nhà cho ${recipe.servings} người.`,
+        description: t('description', {
+            title: recipe.title,
+            dish: recipe.dish.name,
+            servings: recipe.servings,
+        }),
         path: recipePath(recipe.slug),
+        locale,
         type: 'article',
         image: recipe.image,
     });
@@ -80,6 +91,8 @@ function Fact({ icon, label, value, compact }: { icon: ReactNode; label: string;
 }
 
 export default async function RecipeDetailPage({ params }: Props) {
+    const locale = await resolveLocale(params);
+    const [t, tLayout] = await Promise.all([getTranslations('recipes'), getTranslations('layout')]);
     const recipe = await loadRecipe(params);
     if (!recipe) {
         notFound();
@@ -87,14 +100,24 @@ export default async function RecipeDetailPage({ params }: Props) {
     const others = await loadOtherRecipes(recipe.slug);
 
     const facts = [
-        { key: 'time', label: 'Thời gian', value: formatCookTime(recipe.cookMinutes), Icon: Clock },
-        { key: 'servings', label: 'Khẩu phần', value: `${recipe.servings} người`, Icon: Users },
-        { key: 'difficulty', label: 'Độ khó', value: DIFFICULTY_LABELS[recipe.difficulty], Icon: Flame },
+        { key: 'time', label: t('facts.time'), value: formatCookTime(recipe.cookMinutes, locale), Icon: Clock },
+        {
+            key: 'servings',
+            label: t('facts.servings'),
+            value: t('facts.people', { servings: recipe.servings }),
+            Icon: Users,
+        },
+        {
+            key: 'difficulty',
+            label: t('facts.difficulty'),
+            value: difficultyLabel(recipe.difficulty, locale),
+            Icon: Flame,
+        },
     ].filter((fact): fact is typeof fact & { value: string } => fact.value !== null);
 
     return (
         <>
-            <JsonLd data={recipeJsonLd(recipe, absoluteUrl(recipePath(recipe.slug)))} />
+            <JsonLd data={recipeJsonLd(recipe, absoluteUrl(localizedPath(recipePath(recipe.slug), locale)), locale)} />
             <section className="md:pt-12 md:pb-14">
                 <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 md:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:items-center lg:gap-14">
                     <FoodImage
@@ -108,21 +131,23 @@ export default async function RecipeDetailPage({ params }: Props) {
                         <Breadcrumb
                             className="hidden md:block"
                             items={[
-                                { label: 'Trang chủ', href: '/' },
-                                { label: 'Công thức', href: '/cong-thuc' },
+                                { label: tLayout('nav.home'), href: '/' },
+                                { label: tLayout('nav.recipes'), href: '/cong-thuc' },
                                 { label: recipe.dish.name },
                             ]}
                         />
                         <p>
                             <Link
                                 href={`/mon-an/${encodeURIComponent(recipe.dish.slug)}`}
-                                aria-label={`Món: ${recipe.dish.name}`}
+                                aria-label={t('detail.dishLink', { dish: recipe.dish.name })}
                                 className="inline-flex items-center rounded-full bg-brand-subtle px-3 py-1 text-xs font-medium text-ink-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                             >
                                 {recipe.dish.name}
                             </Link>
                         </p>
-                        <h1 className="font-serif text-heading-s text-ink md:text-heading">{recipe.title}</h1>
+                        <h1 lang={contentLang(locale)} className="font-serif text-heading-s text-ink md:text-heading">
+                            {recipe.title}
+                        </h1>
 
                         <dl className="grid grid-cols-3 gap-2 md:hidden">
                             {facts.map(({ key, label, value, Icon }) => (
@@ -151,7 +176,7 @@ export default async function RecipeDetailPage({ params }: Props) {
                                 href={`#${STEPS_ANCHOR}`}
                                 className={buttonClasses('primary', 'lg', 'flex-1 md:flex-none')}
                             >
-                                Bắt đầu nấu
+                                {t('detail.startCooking')}
                                 <ArrowRight aria-hidden="true" size={20} />
                             </a>
                         </div>
@@ -161,7 +186,7 @@ export default async function RecipeDetailPage({ params }: Props) {
 
             <section
                 id={STEPS_ANCHOR}
-                aria-label="Nguyên liệu và cách làm"
+                aria-label={t('detail.guide')}
                 className="scroll-mt-20 bg-surface py-6 md:py-14 md:pb-20"
             >
                 <div className="mx-auto w-full max-w-7xl px-5 md:px-6">
@@ -173,7 +198,7 @@ export default async function RecipeDetailPage({ params }: Props) {
                 <section aria-labelledby="cong-thuc-khac" className="hidden pt-16 pb-24 md:block">
                     <Container className="flex flex-col gap-6">
                         <h2 id="cong-thuc-khac" className="font-serif text-heading text-ink">
-                            Công thức khác
+                            {t('detail.others')}
                         </h2>
                         <ul className="grid grid-cols-2 gap-6 lg:grid-cols-3">
                             {others.map((item) => (

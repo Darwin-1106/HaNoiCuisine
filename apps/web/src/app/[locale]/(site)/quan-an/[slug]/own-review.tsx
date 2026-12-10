@@ -1,6 +1,7 @@
 // The signed-in reader's own review: write, show, edit or delete it, then refresh the page so the list and rating follow
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { buttonClasses } from '@/components/ui/button';
@@ -16,13 +17,12 @@ type Mode = 'idle' | 'form' | 'confirm-delete';
 
 type OwnReviewProps = { slug: string; path: string; initialReview: Review | null };
 
-export const CONFLICT_NOTICE = 'Bạn đã đánh giá quán này rồi. Bạn có thể sửa đánh giá bên dưới.';
-
 function reviewKey(review: Review | null): string {
     return review ? `${review.id}:${review.rating}:${review.comment ?? ''}` : 'none';
 }
 
 export function OwnReview({ slug, path, initialReview }: OwnReviewProps) {
+    const t = useTranslations('reviews.own');
     const router = useRouter();
     const [review, setReview] = useState(initialReview);
     const [syncedKey, setSyncedKey] = useState(reviewKey(initialReview));
@@ -72,7 +72,7 @@ export function OwnReview({ slug, path, initialReview }: OwnReviewProps) {
         try {
             const data = await apiFetch<{ review: Review }>(`${base}/me`);
             setReview(data.review);
-            setNotice(CONFLICT_NOTICE);
+            setNotice(t('conflict'));
             setMode('form');
         } catch (error) {
             setProblem(toProblem(error));
@@ -87,7 +87,7 @@ export function OwnReview({ slug, path, initialReview }: OwnReviewProps) {
             return;
         }
         setReview(result.review);
-        setNotice(result.kind === 'created' ? 'Cảm ơn bạn, đánh giá đã được đăng.' : 'Đã lưu thay đổi.');
+        setNotice(result.kind === 'created' ? t('created') : t('updated'));
         close();
         void refresh();
     };
@@ -106,7 +106,7 @@ export function OwnReview({ slug, path, initialReview }: OwnReviewProps) {
         }
         setDeleting(false);
         setReview(null);
-        setNotice('Đã xoá đánh giá của bạn.');
+        setNotice(t('deleted'));
         close();
         void refresh();
     };
@@ -133,14 +133,14 @@ export function OwnReview({ slug, path, initialReview }: OwnReviewProps) {
                 >
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <h3 id="danh-gia-cua-ban" className="text-sm font-semibold text-ink">
-                            Đánh giá của bạn
+                            {t('title')}
                         </h3>
                         <RatingStars value={review.rating} />
                     </div>
                     {review.comment ? (
                         <p className="text-base/[26px] break-words text-ink-secondary">{review.comment}</p>
                     ) : (
-                        <p className="text-sm/[22px] text-ink-muted">Bạn chưa viết nhận xét.</p>
+                        <p className="text-sm/[22px] text-ink-muted">{t('noComment')}</p>
                     )}
                     {mode === 'confirm-delete' ? (
                         <div
@@ -149,7 +149,7 @@ export function OwnReview({ slug, path, initialReview }: OwnReviewProps) {
                             className="flex flex-col gap-3 rounded-[10px] border border-line-brand bg-brand-subtle p-4"
                         >
                             <p id="xoa-danh-gia" className="text-sm font-semibold text-ink">
-                                Xoá đánh giá của bạn? Không thể hoàn tác.
+                                {t('confirmDelete')}
                             </p>
                             <div className="flex flex-wrap gap-3">
                                 <button
@@ -158,7 +158,7 @@ export function OwnReview({ slug, path, initialReview }: OwnReviewProps) {
                                     disabled={deleting}
                                     className={buttonClasses('primary', 'sm')}
                                 >
-                                    {deleting ? 'Đang xoá…' : 'Xoá đánh giá'}
+                                    {deleting ? t('deleting') : t('deleteConfirmed')}
                                 </button>
                                 <button
                                     ref={keepRef}
@@ -167,7 +167,7 @@ export function OwnReview({ slug, path, initialReview }: OwnReviewProps) {
                                     disabled={deleting}
                                     className={buttonClasses('secondary', 'sm')}
                                 >
-                                    Giữ lại
+                                    {t('keep')}
                                 </button>
                             </div>
                         </div>
@@ -179,7 +179,7 @@ export function OwnReview({ slug, path, initialReview }: OwnReviewProps) {
                                 onClick={() => open('form')}
                                 className={buttonClasses('secondary', 'sm')}
                             >
-                                Sửa
+                                {t('edit')}
                             </button>
                             <button
                                 ref={deleteRef}
@@ -187,7 +187,7 @@ export function OwnReview({ slug, path, initialReview }: OwnReviewProps) {
                                 onClick={() => open('confirm-delete')}
                                 className={buttonClasses('ghost', 'sm')}
                             >
-                                Xoá
+                                {t('delete')}
                             </button>
                         </div>
                     )}
@@ -200,7 +200,7 @@ export function OwnReview({ slug, path, initialReview }: OwnReviewProps) {
                         onClick={() => open('form')}
                         className={buttonClasses('primary', 'md')}
                     >
-                        Viết đánh giá
+                        {t('write')}
                     </button>
                 </div>
             )}

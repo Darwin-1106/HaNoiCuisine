@@ -1,0 +1,38 @@
+{
+  "skipLink": "Skip to content",
+  "nav": {
+    "home": "Home",
+    "restaurants": "Restaurants",
+    "seasonal": "Seasonal dishes",
+    "recipes": "Recipes",
+    "guides": "Guides",
+    "itineraries": "Day itineraries",
+    "search": "Search",
+    "signIn": "Sign in",
+    "favorites": "Favourites",
+    "admin": "Admin"
+  },
+  "header": {
+    "mainNav": "Main navigation",
+    "openMenu": "Open menu"
+  },
+  "drawer": {
+    "label": "Menu",
+    "close": "Close menu",
+    "nav": "Main menu",
+    "greeting": "Hello, <strong>{name}</strong>"
+  },
+  "account": {
+    "button": "Account for {name}",
+    "menu": "Account",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "signOutError": "Couldn't sign out. Please try again."
+  },
+  "footer": {
+    "copyright": "© 2026 HàNội Cuisine. A personal project about Hanoi food."
+  },
+  "language": {
+    "label": "Language"
+  }
+}

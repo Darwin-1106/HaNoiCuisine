@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "title": "Tìm kiếm",
+    "resultsTitle": "Kết quả cho “{q}”",
+    "description": "Tìm quán ăn, món ăn, công thức và bài cẩm nang ẩm thực Hà Nội."
+  },
+  "title": "Tìm kiếm",
+  "form": {
+    "label": "Từ khoá tìm kiếm",
+    "placeholder": "Quán, món, công thức...",
+    "submit": "Tìm kiếm"
+  },
+  "prompt": {
+    "title": "Bạn muốn ăn gì hôm nay?",
+    "message": "Nhập tên quán, món ăn, công thức hoặc bài viết."
+  },
+  "groups": {
+    "restaurants": "Quán ăn",
+    "dishes": "Món ăn",
+    "recipes": "Công thức",
+    "articles": "Cẩm nang"
+  },
+  "more": {
+    "restaurants": "Xem thêm quán ăn",
+    "dishes": "Xem thêm món ăn",
+    "recipes": "Xem thêm công thức",
+    "articles": "Xem thêm cẩm nang"
+  },
+  "results": {
+    "count": "{count} kết quả",
+    "summary": "<strong>{count} kết quả</strong> cho “{q}”",
+    "none": "Không có kết quả.",
+    "emptyTitle": "Không tìm thấy kết quả",
+    "emptyMessage": "Không có gì khớp với “{q}”. Thử từ khoá ngắn hơn hoặc tên món khác."
+  }
+}

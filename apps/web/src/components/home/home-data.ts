@@ -1,11 +1,20 @@
-// Home page helpers: current Hà Nội season, initial dish pick, season labels and dish links
+// Home page helpers: current Hà Nội season, initial dish pick, translated season labels and dish links
+import type { useTranslations } from 'next-intl';
 import type { DishSummary } from '@/lib/api/types';
 
 export type HomeDish = Pick<DishSummary, 'name' | 'slug' | 'description' | 'image' | 'seasons'>;
 
+export type DishTranslator = ReturnType<typeof useTranslations<'home.dish'>>;
+
 export const PICKER_PAGE_SIZE = 4;
 
-const SEASON_BY_MONTH: Record<number, string> = {
+const SEASON_SLUGS = ['xuan', 'ha', 'thu', 'dong'] as const;
+
+type SeasonSlug = (typeof SEASON_SLUGS)[number];
+
+const isSeasonSlug = (slug: string): slug is SeasonSlug => (SEASON_SLUGS as readonly string[]).includes(slug);
+
+const SEASON_BY_MONTH: Record<number, SeasonSlug> = {
     1: 'dong',
     2: 'xuan',
     3: 'xuan',
@@ -20,7 +29,7 @@ const SEASON_BY_MONTH: Record<number, string> = {
     12: 'dong',
 };
 
-export function currentSeasonSlug(date: Date): string {
+export function currentSeasonSlug(date: Date): SeasonSlug {
     const month = Number(
         new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }).format(date),
     );
@@ -33,13 +42,16 @@ export function pickInitialIndex(dishes: HomeDish[], date: Date): number {
     return index === -1 ? 0 : index;
 }
 
-export function seasonLabel(name: string): string {
-    return `Mùa ${name.toLocaleLowerCase('vi-VN')}`;
+export function seasonLabel(season: { name: string; slug: string }, t: DishTranslator): string {
+    if (isSeasonSlug(season.slug)) {
+        return t(`seasons.${season.slug}`);
+    }
+    return t('season', { name: season.name, lowerName: season.name.toLocaleLowerCase('vi-VN') });
 }
 
-export function dishEyebrow(dish: HomeDish): string {
+export function dishEyebrow(dish: HomeDish, t: DishTranslator): string {
     const first = dish.seasons[0];
-    return first ? `Món theo mùa · ${seasonLabel(first.season.name)}` : 'Món Hà Nội';
+    return first ? t('seasonal', { season: seasonLabel(first.season, t) }) : t('plain');
 }
 
 export function toHomeDish(dish: DishSummary): HomeDish {

@@ -1,5 +1,6 @@
-// Next.js config: Tailwind through Turbopack, a same-origin /api proxy to the API server and security headers
+// Next.js config: Tailwind through Turbopack, next-intl, a same-origin /api proxy to the API server and security headers
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 import { requireOriginEnv } from './src/lib/env';
 
 const SECURITY_HEADERS = [
@@ -18,6 +19,9 @@ const HSTS = { key: 'Strict-Transport-Security', value: 'max-age=63072000; inclu
 const nextConfig: NextConfig = {
     poweredByHeader: false,
     agentRules: false,
+    experimental: {
+        globalNotFound: true,
+    },
     turbopack: {
         rules: {
             '*.css': {
@@ -40,4 +44,6 @@ const nextConfig: NextConfig = {
     },
 };
 
-export default nextConfig;
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
+
+export default withNextIntl(nextConfig);

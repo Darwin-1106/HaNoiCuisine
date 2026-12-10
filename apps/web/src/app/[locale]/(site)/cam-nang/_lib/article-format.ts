@@ -1,16 +1,20 @@
 // Cẩm nang helpers: article links, short dates, reading time and safe Markdown link targets
+import type { Locale } from 'next-intl';
+import { localizedPath, stripLocalePrefix } from '@/i18n/paths';
+import { INTL_LOCALES, TIME_ZONE } from '@/lib/format';
+
 const WORDS_PER_MINUTE = 220;
 
 export function articleHref(slug: string): string {
     return `/cam-nang/${encodeURIComponent(slug)}`;
 }
 
-export function formatShortDate(iso: string): string {
-    return new Intl.DateTimeFormat('vi-VN', {
+export function formatShortDate(iso: string, locale: Locale): string {
+    return new Intl.DateTimeFormat(INTL_LOCALES[locale], {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',
-        timeZone: 'Asia/Ho_Chi_Minh',
+        timeZone: TIME_ZONE,
     }).format(new Date(iso));
 }
 
@@ -23,6 +27,16 @@ export function readingMinutes(markdown: string): number {
 }
 
 export type SafeLink = { href: string; external: boolean };
+
+const UNLOCALIZED_PATH = /^\/(?:admin|api)(?:$|[/?#])/;
+
+export function localizeSiteLink(link: SafeLink, locale: Locale): string {
+    if (link.external || !link.href.startsWith('/')) {
+        return link.href;
+    }
+    const path = stripLocalePrefix(link.href);
+    return UNLOCALIZED_PATH.test(path) ? path : localizedPath(path, locale);
+}
 
 export function toSafeLink(href: string | null | undefined): SafeLink | null {
     const value = href?.trim();

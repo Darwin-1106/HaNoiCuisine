@@ -1,0 +1,13 @@
+{
+  "site": {
+    "title": "HaNoiCuisine – Ẩm thực Hà Nội",
+    "description": "Quán ngon, món theo mùa, công thức và lộ trình ăn uống một ngày ở Hà Nội."
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang"
+  },
+  "structuredData": {
+    "recipeCuisine": "Ẩm thực Hà Nội",
+    "recipeYield": "{servings} người"
+  }
+}

@@ -1,13 +1,9 @@
-// Restaurant list filters: parse the query string safely, price choices and links that keep or drop filters
-import { formatPrice } from '@/lib/format';
+// Restaurant list filters: parse the query string safely, price choices and locale-free links that keep or drop filters
 import { getPage, getPositiveInt, getSlug, getText, type SearchParams } from '@/lib/search-params';
 
 export type RestaurantListFilters = { q?: string; district?: string; dish?: string; maxPrice?: number };
 
-export const PRICE_OPTIONS = [50_000, 100_000, 200_000].map((value) => ({
-    value,
-    label: `Đến ${formatPrice(value)}`,
-}));
+export const PRICE_OPTIONS = [50_000, 100_000, 200_000];
 
 export const LIST_PATH = '/quan-an';
 
@@ -18,7 +14,7 @@ export function parseFilters(params: SearchParams): { filters: RestaurantListFil
             q: getText(params, 'q', 100),
             district: getSlug(params, 'district'),
             dish: getSlug(params, 'dish'),
-            maxPrice: PRICE_OPTIONS.some((option) => option.value === maxPrice) ? maxPrice : undefined,
+            maxPrice: maxPrice !== undefined && PRICE_OPTIONS.includes(maxPrice) ? maxPrice : undefined,
         },
         page: getPage(params),
     };

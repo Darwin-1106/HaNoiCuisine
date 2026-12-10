@@ -2,11 +2,12 @@
 'use client';
 
 import { HeartOff, MapPin } from 'lucide-react';
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { buttonClasses } from '@/components/ui/button';
 import { FoodImage } from '@/components/ui/food-image';
+import { Link } from '@/i18n/navigation';
 import { apiFetch } from '@/lib/api/client';
 import type { FavoriteItem } from '@/lib/api/types';
 import { ProblemAlert, toProblem, type Problem } from '../quan-an/[slug]/action-problem';
@@ -18,6 +19,7 @@ function itemsKey(items: FavoriteItem[]): string {
 }
 
 export function FavoriteList({ items }: { items: FavoriteItem[] }) {
+    const t = useTranslations('favorites.list');
     const router = useRouter();
     const [removed, setRemoved] = useState<string[]>([]);
     const [syncedKey, setSyncedKey] = useState(itemsKey(items));
@@ -42,7 +44,7 @@ export function FavoriteList({ items }: { items: FavoriteItem[] }) {
         try {
             await apiFetch(`/restaurants/${encodeURIComponent(item.slug)}/favorite`, { method: 'DELETE' });
             setRemoved((current) => [...current, item.slug]);
-            setNotice(`Đã bỏ lưu ${item.name}.`);
+            setNotice(t('removed', { name: item.name }));
             statusRef.current?.focus();
             router.refresh();
         } catch (error) {
@@ -65,13 +67,13 @@ export function FavoriteList({ items }: { items: FavoriteItem[] }) {
                 {notice}
             </p>
             <ProblemAlert problem={problem} path={PATH} className="not-empty:mb-4" />
-            <ul aria-label="Quán đã lưu" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <ul aria-label={t('label')} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {visible.map((item) => (
                     <li key={item.slug}>
                         <article className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card transition-shadow hover:shadow-raised has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand">
                             <FoodImage
                                 src={item.coverImage}
-                                alt={`Ảnh quán ${item.name}`}
+                                alt={t('imageAlt', { name: item.name })}
                                 className="h-[180px] w-full"
                                 sizes="(min-width: 1024px) 384px, (min-width: 640px) 50vw, 100vw"
                             />
@@ -87,7 +89,7 @@ export function FavoriteList({ items }: { items: FavoriteItem[] }) {
                                 <p className="flex items-start gap-2 text-sm/[22px] text-ink-secondary">
                                     <MapPin aria-hidden="true" size={16} className="mt-[3px] shrink-0 text-ink-brand" />
                                     <span>
-                                        <span className="sr-only">Địa chỉ: </span>
+                                        <span className="sr-only">{t('address')}</span>
                                         {item.address}
                                     </span>
                                 </p>
@@ -96,11 +98,11 @@ export function FavoriteList({ items }: { items: FavoriteItem[] }) {
                                         type="button"
                                         onClick={() => remove(item)}
                                         disabled={pending !== null}
-                                        aria-label={`Bỏ lưu ${item.name}`}
+                                        aria-label={t('removeNamed', { name: item.name })}
                                         className={buttonClasses('ghost', 'sm', 'relative z-10 -ml-4')}
                                     >
                                         <HeartOff aria-hidden="true" size={16} />
-                                        {pending === item.slug ? 'Đang bỏ lưu…' : 'Bỏ lưu'}
+                                        {pending === item.slug ? t('removing') : t('remove')}
                                     </button>
                                 </div>
                             </div>

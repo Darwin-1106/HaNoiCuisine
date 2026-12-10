@@ -1,12 +1,14 @@
 // Cẩm nang list: newest article featured, then the rest with title search and pagination
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 import { pageMetadata } from '@/components/seo/page-metadata';
 import { buttonClasses } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
 import { PageHeader } from '@/components/ui/page-header';
 import { Pagination } from '@/components/ui/pagination';
 import { EmptyState } from '@/components/ui/states';
+import { resolveLocale, type LocaleParams } from '@/i18n/locale';
+import { Link } from '@/i18n/navigation';
 import { listArticles } from '@/lib/api/public';
 import { getPage, getText, type SearchParams } from '@/lib/search-params';
 import { ArticleCard } from './_components/article-card';
@@ -17,21 +19,26 @@ export const dynamic = 'force-dynamic';
 
 const PAGE_SIZE = 12;
 
-type PageProps = { searchParams: Promise<SearchParams> };
+type PageProps = { params: LocaleParams; searchParams: Promise<SearchParams> };
 
-export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
-    const params = await searchParams;
-    const filtered = Boolean(getText(params, 'q', ARTICLE_QUERY_MAX)) || getPage(params) > 1;
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+    const locale = await resolveLocale(params);
+    const t = await getTranslations({ locale, namespace: 'articles.meta' });
+    const query = await searchParams;
+    const filtered = Boolean(getText(query, 'q', ARTICLE_QUERY_MAX)) || getPage(query) > 1;
     return pageMetadata({
-        title: 'Cẩm nang',
-        description: 'Câu chuyện món ăn, mẹo gọi món và văn hoá ẩm thực Hà Nội, đọc trước khi đi ăn.',
+        title: t('title'),
+        description: t('description'),
         path: '/cam-nang',
+        locale,
         noindex: filtered,
     });
 }
 
-export default async function ArticlesPage({ searchParams }: PageProps) {
-    const params = await searchParams;
+export default async function ArticlesPage(props: PageProps) {
+    await resolveLocale(props.params);
+    const t = await getTranslations('articles.list');
+    const params = await props.searchParams;
     const q = getText(params, 'q', ARTICLE_QUERY_MAX);
     const page = getPage(params);
     const data = await listArticles({ page, limit: PAGE_SIZE, ...(q ? { q } : {}) });
@@ -41,29 +48,29 @@ export default async function ArticlesPage({ searchParams }: PageProps) {
 
     return (
         <Container className="pb-24">
-            <PageHeader eyebrow="Cẩm nang" title="Đọc trước khi đi ăn">
+            <PageHeader eyebrow={t('eyebrow')} title={t('title')}>
                 <ArticleSearch q={q} />
             </PageHeader>
 
             {q ? (
                 <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
                     <p role="status" className="text-sm/[22px] text-ink-secondary">
-                        {data.total} bài viết cho “{q}”
+                        {t('resultCount', { count: data.total, q })}
                     </p>
                     <Link href="/cam-nang" className={buttonClasses('ghost', 'sm', 'px-0')}>
-                        Xoá tìm kiếm
+                        {t('clearSearch')}
                     </Link>
                 </div>
             ) : null}
 
             {data.total === 0 ? (
-                <EmptyState title={q ? 'Không tìm thấy bài viết phù hợp' : 'Chưa có bài viết nào'}>
-                    {q ? <p>Thử một từ khoá ngắn hơn, ví dụ “phở” hoặc “phố cổ”.</p> : null}
+                <EmptyState title={q ? t('emptySearchTitle') : t('emptyTitle')}>
+                    {q ? <p>{t('emptySearchHint')}</p> : null}
                 </EmptyState>
             ) : data.items.length === 0 ? (
-                <EmptyState title="Trang này không có bài viết">
+                <EmptyState title={t('pastEnd')}>
                     <Link href="/cam-nang" className={buttonClasses('ghost', 'sm')}>
-                        Về trang đầu
+                        {t('firstPage')}
                     </Link>
                 </EmptyState>
             ) : (
@@ -72,7 +79,7 @@ export default async function ArticlesPage({ searchParams }: PageProps) {
                     {rest.length > 0 ? (
                         <section aria-labelledby="danh-sach-bai-viet">
                             <h2 id="danh-sach-bai-viet" className="sr-only">
-                                {q ? 'Kết quả tìm kiếm' : 'Bài viết khác'}
+                                {q ? t('searchResults') : t('otherArticles')}
                             </h2>
                             <ul className="grid md:grid-cols-2 md:gap-6 lg:grid-cols-3">
                                 {rest.map((article) => (

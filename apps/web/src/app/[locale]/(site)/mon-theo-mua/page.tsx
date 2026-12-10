@@ -1,28 +1,40 @@
-// Món theo mùa: season switcher driven by ?mua= and the dishes at their best in the chosen season
+// Seasonal dishes page: season switcher driven by ?mua= and the dishes at their best in the chosen season
 import { Leaf } from 'lucide-react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 import { pageMetadata } from '@/components/seo/page-metadata';
 import { Container } from '@/components/ui/container';
 import { FoodImage } from '@/components/ui/food-image';
 import { EmptyState } from '@/components/ui/states';
+import { resolveLocale, type LocaleParams } from '@/i18n/locale';
+import { Link } from '@/i18n/navigation';
 import { getSeason, listSeasons } from '@/lib/api/public';
 import { formatBestMonths } from '@/lib/format';
 import { getSlug, type SearchParams } from '@/lib/search-params';
 import { DishCard } from '../mon-an/_components/dish-card';
-import { currentSeasonSlug, seasonHeadline, seasonLabel, sharedMonthRange } from './season';
+import {
+    currentSeasonSlug,
+    lowerLabel,
+    monthRangeText,
+    seasonHeadline,
+    seasonLabel,
+    seasonName,
+    sharedMonthRange,
+} from './season';
 
 export const dynamic = 'force-dynamic';
 
-export function generateMetadata(): Metadata {
-    return pageMetadata({
-        title: 'Món theo mùa',
-        description: 'Món ăn Hà Nội ngon nhất theo từng mùa xuân, hạ, thu, đông và thời điểm nên thưởng thức.',
-        path: '/mon-theo-mua',
-    });
+const PATH = '/mon-theo-mua';
+
+export async function generateMetadata({ params }: { params: LocaleParams }): Promise<Metadata> {
+    const locale = await resolveLocale(params);
+    const t = await getTranslations({ locale, namespace: 'seasons.meta' });
+    return pageMetadata({ title: t('title'), description: t('description'), path: PATH, locale });
 }
 
-export default async function SeasonPage(props: { searchParams: Promise<SearchParams> }) {
+export default async function SeasonPage(props: { params: LocaleParams; searchParams: Promise<SearchParams> }) {
+    const locale = await resolveLocale(props.params);
+    const t = await getTranslations('seasons');
     const params = await props.searchParams;
     const seasons = await listSeasons();
     const requested = getSlug(params, 'mua');
@@ -35,16 +47,18 @@ export default async function SeasonPage(props: { searchParams: Promise<SearchPa
     if (!chosen) {
         return (
             <Container className="py-16">
-                <h1 className="mb-8 font-serif text-heading-s text-ink md:text-heading">Món theo mùa</h1>
-                <EmptyState title="Chưa có mùa nào">Danh sách mùa đang được cập nhật.</EmptyState>
+                <h1 className="mb-8 font-serif text-heading-s text-ink md:text-heading">{t('title')}</h1>
+                <EmptyState title={t('noSeasons.title')}>{t('noSeasons.message')}</EmptyState>
             </Container>
         );
     }
 
     const season = await getSeason(chosen.slug);
     const dishes = season?.dishes ?? [];
-    const label = seasonLabel(chosen.name);
-    const months = sharedMonthRange(dishes.map((item) => item.bestMonths));
+    const label = seasonLabel(chosen, t);
+    const lower = lowerLabel(label, locale);
+    const range = sharedMonthRange(dishes.map((item) => item.bestMonths));
+    const months = range ? monthRangeText(range, locale, t) : null;
     const heroDish = dishes[0]?.dish;
 
     return (
@@ -52,21 +66,21 @@ export default async function SeasonPage(props: { searchParams: Promise<SearchPa
             <section aria-labelledby="mua-tieu-de">
                 <Container className="flex flex-col gap-10 pt-4 pb-5 md:flex-row md:items-center md:justify-between md:gap-16 md:py-16 lg:py-[72px]">
                     <div className="flex max-w-[696px] flex-col gap-2.5 md:gap-5">
-                        <p className="text-eyebrow font-medium text-ink-brand uppercase">Món theo mùa</p>
+                        <p className="text-eyebrow font-medium text-ink-brand uppercase">{t('eyebrow')}</p>
                         <h1
                             id="mua-tieu-de"
                             className="font-serif text-heading-s text-ink md:text-display-s lg:text-display"
                         >
-                            {seasonHeadline(chosen.slug, chosen.name)}
+                            {seasonHeadline(chosen, t)}
                         </h1>
-                        <nav aria-label="Chọn mùa">
+                        <nav aria-label={t('picker')}>
                             <ul className="flex flex-wrap gap-2">
                                 {seasons.map((item) => {
                                     const active = item.slug === chosen.slug;
                                     return (
                                         <li key={item.slug}>
                                             <Link
-                                                href={`/mon-theo-mua?mua=${encodeURIComponent(item.slug)}`}
+                                                href={`${PATH}?mua=${encodeURIComponent(item.slug)}`}
                                                 aria-current={active ? 'page' : undefined}
                                                 className={`inline-flex items-center justify-center rounded-full px-[18px] py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand md:px-8 md:py-4 md:text-lg/[26px] ${
                                                     active
@@ -74,7 +88,7 @@ export default async function SeasonPage(props: { searchParams: Promise<SearchPa
                                                         : 'border border-line-strong bg-surface text-ink hover:bg-muted'
                                                 }`}
                                             >
-                                                {item.name}
+                                                {seasonName(item, t)}
                                             </Link>
                                         </li>
                                     );
@@ -102,8 +116,8 @@ export default async function SeasonPage(props: { searchParams: Promise<SearchPa
                         <p className="inline-flex items-center gap-1.5 self-start rounded-2xl bg-muted px-3 py-[7px] text-xs font-medium tracking-[0.2px] text-ink-secondary md:gap-3 md:bg-accent-subtle md:px-5 md:py-3.5 md:text-sm md:font-semibold md:tracking-normal md:text-ink-brand">
                             <Leaf aria-hidden="true" className="size-3.5 md:size-5" />
                             <span>
-                                {dishes.length} món
-                                <span className="hidden md:inline"> hợp {label.toLocaleLowerCase('vi-VN')}</span>
+                                {t('summary.count', { count: dishes.length })}
+                                <span className="hidden md:inline"> {t('summary.fit', { season: lower })}</span>
                                 {months ? ` · ${months}` : null}
                             </span>
                         </p>
@@ -114,19 +128,21 @@ export default async function SeasonPage(props: { searchParams: Promise<SearchPa
                                         name={item.dish.name}
                                         slug={item.dish.slug}
                                         image={item.dish.image}
-                                        label={formatBestMonths(item.bestMonths) ?? label}
+                                        label={formatBestMonths(item.bestMonths, locale) ?? label}
                                     />
                                 </li>
                             ))}
                         </ul>
                     </>
                 ) : (
-                    <EmptyState title={`Chưa có món cho ${label.toLocaleLowerCase('vi-VN')}`}>
-                        Hãy chọn một mùa khác hoặc{' '}
-                        <Link href="/mon-an" className="font-semibold text-ink-brand underline">
-                            xem tất cả món ăn
-                        </Link>
-                        .
+                    <EmptyState title={t('empty.title', { season: lower })}>
+                        {t.rich('empty.message', {
+                            link: (chunks) => (
+                                <Link href="/mon-an" className="font-semibold text-ink-brand underline">
+                                    {chunks}
+                                </Link>
+                            ),
+                        })}
                     </EmptyState>
                 )}
             </Container>

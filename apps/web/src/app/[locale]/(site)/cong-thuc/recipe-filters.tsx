@@ -1,9 +1,13 @@
 // GET filter form for the recipe list: difficulty and dish dropdown chips, works without JavaScript
 import { ChevronDown } from 'lucide-react';
-import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 import { buttonClasses } from '@/components/ui/button';
+import { Link } from '@/i18n/navigation';
+import { localizedPath } from '@/i18n/paths';
 import type { Difficulty } from '@/lib/api/types';
-import { DIFFICULTY_LABELS } from '@/lib/format';
+import { difficultyLabel } from '@/lib/format';
+
+export const LIST_PATH = '/cong-thuc';
 
 export type DifficultyParam = 'easy' | 'medium' | 'hard';
 
@@ -21,19 +25,21 @@ const chipClass = (active: boolean) =>
     }`;
 
 export function RecipeFilters({ dishes, difficulty, dish }: RecipeFiltersProps) {
+    const t = useTranslations('recipes.filters');
+    const locale = useLocale();
     const hasFilters = Boolean(difficulty || dish);
 
     return (
         <form
             method="get"
-            action="/cong-thuc"
+            action={localizedPath(LIST_PATH, locale)}
             role="search"
-            aria-label="Lọc công thức"
+            aria-label={t('form')}
             className="flex flex-wrap items-end gap-2.5"
         >
             <div className="relative min-w-40 flex-1 sm:flex-none">
                 <label htmlFor="loc-do-kho" className="sr-only">
-                    Độ khó
+                    {t('difficulty')}
                 </label>
                 <select
                     id="loc-do-kho"
@@ -41,10 +47,10 @@ export function RecipeFilters({ dishes, difficulty, dish }: RecipeFiltersProps) 
                     defaultValue={difficulty ?? ''}
                     className={chipClass(Boolean(difficulty))}
                 >
-                    <option value="">Mọi độ khó</option>
+                    <option value="">{t('allDifficulties')}</option>
                     {DIFFICULTY_PARAMS.map((value) => (
                         <option key={value} value={value}>
-                            {DIFFICULTY_LABELS[value.toUpperCase() as Difficulty]}
+                            {difficultyLabel(value.toUpperCase() as Difficulty, locale)}
                         </option>
                     ))}
                 </select>
@@ -56,10 +62,10 @@ export function RecipeFilters({ dishes, difficulty, dish }: RecipeFiltersProps) 
             </div>
             <div className="relative min-w-40 flex-1 sm:flex-none">
                 <label htmlFor="loc-mon" className="sr-only">
-                    Món
+                    {t('dish')}
                 </label>
                 <select id="loc-mon" name="dish" defaultValue={dish ?? ''} className={chipClass(Boolean(dish))}>
-                    <option value="">Mọi món</option>
+                    <option value="">{t('allDishes')}</option>
                     {dishes.map((item) => (
                         <option key={item.slug} value={item.slug}>
                             {item.name}
@@ -73,11 +79,11 @@ export function RecipeFilters({ dishes, difficulty, dish }: RecipeFiltersProps) 
                 />
             </div>
             <button type="submit" className={buttonClasses('primary', 'md', 'py-2.5')}>
-                Lọc
+                {t('apply')}
             </button>
             {hasFilters ? (
-                <Link href="/cong-thuc" className={buttonClasses('ghost', 'md', 'px-2 py-2.5')}>
-                    Xoá bộ lọc
+                <Link href={LIST_PATH} className={buttonClasses('ghost', 'md', 'px-2 py-2.5')}>
+                    {t('clear')}
                 </Link>
             ) : null}
         </form>

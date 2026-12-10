@@ -1,7 +1,8 @@
 // Ordered itinerary stops: time column, numbered timeline and a card with restaurant, dish and note
-import Link from 'next/link';
 import { MapPin } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { FoodImage } from '@/components/ui/food-image';
+import { Link } from '@/i18n/navigation';
 import type { ItineraryStop } from '@/lib/api/types';
 import { formatStartTime, slotLabel, stopAddress, stopWhen } from '../_lib/itinerary';
 
@@ -20,6 +21,8 @@ function NumberBadge({ number }: { number: number }) {
 }
 
 function StopCard({ stop, number }: { stop: ItineraryStop; number: number }) {
+    const t = useTranslations('itineraries.detail');
+    const locale = useLocale();
     const { restaurant, dish, note } = stop;
     const title = restaurant?.name ?? dish?.name;
 
@@ -29,7 +32,7 @@ function StopCard({ stop, number }: { stop: ItineraryStop; number: number }) {
                 <NumberBadge number={number} />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-1 md:gap-1.5">
-                <p className="text-eyebrow font-medium text-ink-brand uppercase md:sr-only">{stopWhen(stop)}</p>
+                <p className="text-eyebrow font-medium text-ink-brand uppercase md:sr-only">{stopWhen(stop, locale)}</p>
                 {restaurant ? (
                     <h3 className="font-serif text-[17px]/[22px] text-ink md:font-sans md:text-lg/[26px] md:font-semibold">
                         <Link href={`/quan-an/${encodeURIComponent(restaurant.slug)}`} className={linkClass}>
@@ -47,14 +50,14 @@ function StopCard({ stop, number }: { stop: ItineraryStop; number: number }) {
                     <p className="flex items-start gap-1.5 text-xs font-medium tracking-[0.2px] text-ink-secondary md:text-sm/[22px] md:font-normal md:tracking-normal">
                         <MapPin aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 md:mt-1 md:size-4" />
                         <span>
-                            <span className="sr-only">Địa chỉ: </span>
+                            <span className="sr-only">{t('address')}</span>
                             {stopAddress(restaurant)}
                         </span>
                     </p>
                 ) : null}
                 {restaurant && dish ? (
                     <p className="text-xs font-medium tracking-[0.2px] text-ink-brand md:text-sm/[22px] md:font-normal md:tracking-normal">
-                        Món nên gọi:{' '}
+                        {t('recommended')}{' '}
                         <Link href={`/mon-an/${encodeURIComponent(dish.slug)}`} className={`${linkClass} underline`}>
                             {dish.name}
                         </Link>
@@ -74,6 +77,8 @@ function StopCard({ stop, number }: { stop: ItineraryStop; number: number }) {
 }
 
 export function StopList({ stops }: { stops: ItineraryStop[] }) {
+    const locale = useLocale();
+
     return (
         <ol className="flex flex-col gap-3 md:gap-0">
             {stops.map((stop, index) => {
@@ -83,7 +88,7 @@ export function StopList({ stops }: { stops: ItineraryStop[] }) {
                     <li key={stop.orderNo} className="flex gap-6 md:pb-6">
                         <div aria-hidden="true" className="hidden w-24 shrink-0 flex-col items-start gap-2 md:flex">
                             <span className="inline-flex rounded-full bg-accent-subtle px-3 py-1 text-xs font-medium text-ink-brand">
-                                {slotLabel(stop.timeSlot)}
+                                {slotLabel(stop.timeSlot, locale)}
                             </span>
                             {time ? <span className="font-serif text-subheading text-ink">{time}</span> : null}
                         </div>

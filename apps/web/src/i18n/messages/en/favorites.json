@@ -1,0 +1,25 @@
+{
+  "meta": {
+    "title": "Favourite restaurants",
+    "description": "The restaurants you've saved on HàNội Cuisine."
+  },
+  "page": {
+    "eyebrow": "Account",
+    "title": "Favourite restaurants",
+    "count": "{count, plural, one {# saved restaurant} other {# saved restaurants}}",
+    "emptyTitle": "You haven't saved any restaurants yet",
+    "emptyHint": "Select “Save” on a restaurant page to add it here.",
+    "explore": "Explore restaurants",
+    "pastEnd": "No restaurants on this page",
+    "firstPage": "Back to the first page"
+  },
+  "list": {
+    "label": "Saved restaurants",
+    "imageAlt": "Photo of {name}",
+    "address": "Address: ",
+    "remove": "Remove",
+    "removeNamed": "Remove {name}",
+    "removing": "Removing…",
+    "removed": "Removed {name}."
+  }
+}

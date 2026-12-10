@@ -2,6 +2,7 @@
 'use client';
 
 import { Eye, EyeOff } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useId, useState, type InputHTMLAttributes, type Ref } from 'react';
 
 type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'type'> & {
@@ -13,6 +14,7 @@ type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'type'>
 };
 
 export function TextField({ label, type = 'text', helper, error, ref, ...inputProps }: TextFieldProps) {
+    const t = useTranslations('auth.fields');
     const id = useId();
     const messageId = `${id}-message`;
     const [visible, setVisible] = useState(false);
@@ -39,7 +41,7 @@ export function TextField({ label, type = 'text', helper, error, ref, ...inputPr
                 {isPassword ? (
                     <button
                         type="button"
-                        aria-label="Hiện mật khẩu"
+                        aria-label={t('showPassword')}
                         aria-pressed={visible}
                         onClick={() => setVisible((value) => !value)}
                         className="absolute inset-y-0 right-1 my-auto flex size-10 items-center justify-center rounded-full text-ink-secondary transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"

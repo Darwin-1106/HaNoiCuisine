@@ -1,20 +1,23 @@
-// Site header: logo, section nav with active marker, search, sign-in or account menu, and the menu drawer button
+// Site header: logo, section nav with active marker, language switcher, search, sign-in or account menu, menu button
 'use client';
 
 import { Menu, Search } from 'lucide-react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 import { buttonClasses } from '@/components/ui/button';
+import { Link, usePathname } from '@/i18n/navigation';
+import { LanguageSwitcher } from './language-switcher';
 import { Logo } from './logo';
 import { MenuDrawer } from './menu-drawer';
-import { isActive, navItems, searchItem, signInHref, type HeaderUser } from './nav-items';
+import { isActive, navItems, searchItem, signInHref, signInItem, type HeaderUser } from './nav-items';
 import { UserMenu } from './user-menu';
 
 const iconButton =
     'flex size-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
 
 export function SiteHeader({ user = null }: { user?: HeaderUser | null }) {
+    const t = useTranslations('layout');
+    const locale = useLocale();
     const pathname = usePathname() ?? '/';
     const isHome = pathname === '/';
     const [open, setOpen] = useState(false);
@@ -52,7 +55,7 @@ export function SiteHeader({ user = null }: { user?: HeaderUser | null }) {
             <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-6 px-4 py-3 sm:px-6 md:py-[18px]">
                 <Logo size={isHome ? 'strong' : 'editorial'} />
                 {isHome ? null : (
-                    <nav aria-label="Điều hướng chính" className="hidden xl:block">
+                    <nav aria-label={t('header.mainNav')} className="hidden xl:block">
                         <ul className="flex items-center gap-8">
                             {navItems.map((item) => (
                                 <li key={item.href}>
@@ -61,7 +64,7 @@ export function SiteHeader({ user = null }: { user?: HeaderUser | null }) {
                                         aria-current={isActive(pathname, item.href) ? 'page' : undefined}
                                         className="group flex flex-col items-center gap-1.5 rounded-sm text-sm font-medium whitespace-nowrap text-ink-secondary transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand aria-[current=page]:font-semibold aria-[current=page]:text-ink-brand"
                                     >
-                                        {item.label}
+                                        {t(`nav.${item.key}`)}
                                         <span
                                             aria-hidden="true"
                                             className="h-0.5 w-5 rounded-[1px] bg-transparent group-aria-[current=page]:bg-brand"
@@ -73,9 +76,10 @@ export function SiteHeader({ user = null }: { user?: HeaderUser | null }) {
                     </nav>
                 )}
                 <div className="flex items-center gap-2 md:gap-3">
+                    <LanguageSwitcher className="hidden md:block" />
                     <Link
                         href={searchItem.href}
-                        aria-label={searchItem.label}
+                        aria-label={t(`nav.${searchItem.key}`)}
                         aria-current={isActive(pathname, searchItem.href) ? 'page' : undefined}
                         className={iconButton}
                     >
@@ -85,15 +89,15 @@ export function SiteHeader({ user = null }: { user?: HeaderUser | null }) {
                         {user ? (
                             <UserMenu user={user} />
                         ) : (
-                            <Link href={signInHref(pathname)} className={buttonClasses('secondary', 'md')}>
-                                Đăng nhập
+                            <Link href={signInHref(pathname, locale)} className={buttonClasses('secondary', 'md')}>
+                                {t(`nav.${signInItem.key}`)}
                             </Link>
                         )}
                     </div>
                     <button
                         ref={menuButtonRef}
                         type="button"
-                        aria-label="Mở menu"
+                        aria-label={t('header.openMenu')}
                         aria-haspopup="dialog"
                         aria-expanded={open}
                         aria-controls={open ? drawerId : undefined}

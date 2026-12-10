@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "title": "Cẩm nang",
+    "description": "Câu chuyện món ăn, mẹo gọi món và văn hoá ẩm thực Hà Nội, đọc trước khi đi ăn.",
+    "notFound": "Không tìm thấy bài viết",
+    "fallbackDescription": "Bài cẩm nang “{title}” về ẩm thực Hà Nội."
+  },
+  "list": {
+    "eyebrow": "Cẩm nang",
+    "title": "Đọc trước khi đi ăn",
+    "resultCount": "{count} bài viết cho “{q}”",
+    "clearSearch": "Xoá tìm kiếm",
+    "emptySearchTitle": "Không tìm thấy bài viết phù hợp",
+    "emptySearchHint": "Thử một từ khoá ngắn hơn, ví dụ “phở” hoặc “phố cổ”.",
+    "emptyTitle": "Chưa có bài viết nào",
+    "pastEnd": "Trang này không có bài viết",
+    "firstPage": "Về trang đầu",
+    "searchResults": "Kết quả tìm kiếm",
+    "otherArticles": "Bài viết khác"
+  },
+  "search": {
+    "label": "Tìm bài viết",
+    "placeholder": "Tìm bài viết...",
+    "submit": "Tìm"
+  },
+  "featured": {
+    "label": "Nổi bật",
+    "read": "Đọc bài viết",
+    "readTitle": ": {title}"
+  },
+  "detail": {
+    "back": "Cẩm nang",
+    "byAuthor": "Bởi {name}",
+    "readingTime": "{minutes} phút đọc",
+    "coverAlt": "Ảnh bìa bài viết {title}",
+    "more": "Xem thêm bài cẩm nang"
+  },
+  "markdown": {
+    "newTab": " (mở trong tab mới)",
+    "footnotes": "Chú thích",
+    "footnoteBack": "Quay lại nội dung"
+  }
+}

@@ -2,9 +2,11 @@
 'use client';
 
 import { ChevronDown } from 'lucide-react';
-import Link from 'next/link';
+import NextLink from 'next/link';
+import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { buttonClasses } from '@/components/ui/button';
+import { Link } from '@/i18n/navigation';
 import { adminItem, favoritesItem, type HeaderUser } from './nav-items';
 import { useLogout } from './use-logout';
 
@@ -16,6 +18,7 @@ const itemClasses =
     'flex w-full items-center rounded-[10px] px-3 py-2.5 text-left text-sm font-medium text-ink hover:bg-muted focus-visible:bg-muted focus-visible:outline-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60';
 
 export function UserMenu({ user }: { user: HeaderUser }) {
+    const t = useTranslations('layout');
     const [open, setOpen] = useState(false);
     const menuId = useId();
     const buttonRef = useRef<HTMLButtonElement>(null);
@@ -89,7 +92,7 @@ export function UserMenu({ user }: { user: HeaderUser }) {
                 aria-controls={open ? menuId : undefined}
                 onClick={() => setOpen((value) => !value)}
                 onKeyDown={onButtonKeyDown}
-                aria-label={`Tài khoản ${user.name}`}
+                aria-label={t('account.button', { name: user.name })}
                 className={buttonClasses('secondary', 'md', 'max-w-56')}
             >
                 <span className="truncate">{user.name}</span>
@@ -100,7 +103,7 @@ export function UserMenu({ user }: { user: HeaderUser }) {
                     ref={menuRef}
                     id={menuId}
                     role="menu"
-                    aria-label="Tài khoản"
+                    aria-label={t('account.menu')}
                     onKeyDown={onMenuKeyDown}
                     className="absolute top-full right-0 z-30 mt-2 flex w-56 flex-col gap-1 rounded-2xl border border-line bg-surface p-2 shadow-popover"
                 >
@@ -111,18 +114,18 @@ export function UserMenu({ user }: { user: HeaderUser }) {
                         className={itemClasses}
                         onClick={() => setOpen(false)}
                     >
-                        {favoritesItem.label}
+                        {t(`nav.${favoritesItem.key}`)}
                     </Link>
                     {user.role === 'ADMIN' ? (
-                        <Link
+                        <NextLink
                             role="menuitem"
                             tabIndex={-1}
                             href={adminItem.href}
                             className={itemClasses}
                             onClick={() => setOpen(false)}
                         >
-                            {adminItem.label}
-                        </Link>
+                            {t(`nav.${adminItem.key}`)}
+                        </NextLink>
                     ) : null}
                     <div aria-hidden="true" className="my-1 h-px bg-line" />
                     <button
@@ -133,7 +136,7 @@ export function UserMenu({ user }: { user: HeaderUser }) {
                         disabled={pending}
                         onClick={onLogout}
                     >
-                        {pending ? 'Đang đăng xuất…' : 'Đăng xuất'}
+                        {pending ? t('account.signingOut') : t('account.signOut')}
                     </button>
                     {error ? (
                         <p role="alert" className="px-3 pb-1 text-sm/[22px] text-ink-brand">

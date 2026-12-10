@@ -1,22 +1,24 @@
-// Navigation entries shared by the site header, the menu drawer and the account menu
+// Navigation entries shared by the site header, the menu drawer and the account menu, labelled by message keys
+import type { Locale } from 'next-intl';
+import { localizedPath } from '@/i18n/paths';
 import type { PublicUser } from '@/lib/api/types';
 
 export const navItems = [
-    { href: '/', label: 'Trang chủ' },
-    { href: '/quan-an', label: 'Quán ăn' },
-    { href: '/mon-theo-mua', label: 'Món theo mùa' },
-    { href: '/cong-thuc', label: 'Công thức' },
-    { href: '/cam-nang', label: 'Cẩm nang' },
-    { href: '/lo-trinh', label: 'Lộ trình 1 ngày' },
+    { href: '/', key: 'home' },
+    { href: '/quan-an', key: 'restaurants' },
+    { href: '/mon-theo-mua', key: 'seasonal' },
+    { href: '/cong-thuc', key: 'recipes' },
+    { href: '/cam-nang', key: 'guides' },
+    { href: '/lo-trinh', key: 'itineraries' },
 ] as const;
 
-export const searchItem = { href: '/tim-kiem', label: 'Tìm kiếm' } as const;
+export const searchItem = { href: '/tim-kiem', key: 'search' } as const;
 
-export const signInItem = { href: '/dang-nhap', label: 'Đăng nhập' } as const;
+export const signInItem = { href: '/dang-nhap', key: 'signIn' } as const;
 
-export const favoritesItem = { href: '/yeu-thich', label: 'Yêu thích' } as const;
+export const favoritesItem = { href: '/yeu-thich', key: 'favorites' } as const;
 
-export const adminItem = { href: '/admin', label: 'Quản trị' } as const;
+export const adminItem = { href: '/admin', key: 'admin' } as const;
 
 export type HeaderUser = Pick<PublicUser, 'name' | 'role'>;
 
@@ -27,9 +29,9 @@ export function isActive(pathname: string, href: string): boolean {
     return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function signInHref(pathname: string): string {
+export function signInHref(pathname: string, locale: Locale): string {
     if (pathname === '/' || pathname.startsWith(signInItem.href) || pathname.startsWith('/dang-ky')) {
         return signInItem.href;
     }
-    return `${signInItem.href}?next=${encodeURIComponent(pathname)}`;
+    return `${signInItem.href}?next=${encodeURIComponent(localizedPath(pathname, locale))}`;
 }

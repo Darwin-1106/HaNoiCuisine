@@ -1,7 +1,9 @@
 // Ingredient checklist and numbered steps: side by side on desktop, segmented tabs on mobile
 'use client';
 import { Check } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
+import { contentLang } from '@/i18n/content';
 import type { RecipeDetail } from '@/lib/api/types';
 import { STEPS_ANCHOR } from './recipe-anchors';
 
@@ -35,6 +37,8 @@ function formatAmount(quantity: string | null, unit: string | null): string {
 }
 
 export function RecipeGuide({ ingredients, steps, servings }: RecipeGuideProps) {
+    const t = useTranslations('recipes.guide');
+    const lang = contentLang(useLocale());
     const [active, setActive] = useState<TabKey>('nguyen-lieu');
     const isDesktop = useIsDesktop();
     const panelRole = isDesktop ? undefined : 'tabpanel';
@@ -52,8 +56,8 @@ export function RecipeGuide({ ingredients, steps, servings }: RecipeGuideProps) 
     }, []);
 
     const labels: Record<TabKey, string> = {
-        'nguyen-lieu': `Nguyên liệu · ${ingredients.length}`,
-        'cach-lam': `Cách làm · ${steps.length} bước`,
+        'nguyen-lieu': t('ingredientsTab', { count: ingredients.length }),
+        'cach-lam': t('stepsTab', { count: steps.length }),
     };
 
     const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -81,7 +85,7 @@ export function RecipeGuide({ ingredients, steps, servings }: RecipeGuideProps) 
         <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start lg:gap-12">
             <div
                 role="tablist"
-                aria-label="Nội dung công thức"
+                aria-label={t('tabs')}
                 className="grid grid-cols-2 gap-1 rounded-3xl bg-muted p-1 lg:hidden"
             >
                 {TABS.map((key) => (
@@ -113,9 +117,9 @@ export function RecipeGuide({ ingredients, steps, servings }: RecipeGuideProps) 
             >
                 <div className="flex items-baseline justify-between gap-4">
                     <h2 id="tieu-de-nguyen-lieu" className="font-serif text-subheading text-ink">
-                        Nguyên liệu
+                        {t('ingredients')}
                     </h2>
-                    <p className="text-sm/[22px] text-ink-muted">cho {servings} người</p>
+                    <p className="text-sm/[22px] text-ink-muted">{t('forServings', { servings })}</p>
                 </div>
                 {ingredients.length > 0 ? (
                     <ul className="flex flex-col">
@@ -136,7 +140,10 @@ export function RecipeGuide({ ingredients, steps, servings }: RecipeGuideProps) 
                                                 className="pointer-events-none absolute top-1/2 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 text-ink-inverse peer-checked:block"
                                             />
                                         </span>
-                                        <span className="flex-1 text-base/[26px] text-ink group-has-checked:text-ink-muted group-has-checked:line-through">
+                                        <span
+                                            lang={lang}
+                                            className="flex-1 text-base/[26px] text-ink group-has-checked:text-ink-muted group-has-checked:line-through"
+                                        >
                                             {item.name}
                                         </span>
                                         {amount ? (
@@ -148,7 +155,7 @@ export function RecipeGuide({ ingredients, steps, servings }: RecipeGuideProps) 
                         })}
                     </ul>
                 ) : (
-                    <p className="text-sm/[22px] text-ink-secondary">Chưa có danh sách nguyên liệu.</p>
+                    <p className="text-sm/[22px] text-ink-secondary">{t('noIngredients')}</p>
                 )}
             </section>
 
@@ -159,7 +166,7 @@ export function RecipeGuide({ ingredients, steps, servings }: RecipeGuideProps) 
                 className={`flex flex-col gap-7 ${panelClass('cach-lam')}`}
             >
                 <h2 id="tieu-de-cach-lam" className="font-serif text-heading-s text-ink lg:text-heading">
-                    Cách làm
+                    {t('steps')}
                 </h2>
                 {steps.length > 0 ? (
                     <ol className="flex flex-col gap-7">
@@ -172,14 +179,14 @@ export function RecipeGuide({ ingredients, steps, servings }: RecipeGuideProps) 
                                     {index + 1}
                                 </span>
                                 <p className="pt-2 text-base/[26px] text-ink">
-                                    <span className="sr-only">Bước {index + 1}: </span>
-                                    {step}
+                                    <span className="sr-only">{t('step', { number: index + 1 })} </span>
+                                    <span lang={lang}>{step}</span>
                                 </p>
                             </li>
                         ))}
                     </ol>
                 ) : (
-                    <p className="text-sm/[22px] text-ink-secondary">Chưa có hướng dẫn các bước.</p>
+                    <p className="text-sm/[22px] text-ink-secondary">{t('noSteps')}</p>
                 )}
             </section>
         </div>

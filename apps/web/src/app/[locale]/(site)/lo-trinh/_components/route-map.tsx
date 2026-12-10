@@ -10,6 +10,7 @@ import {
     type Map as LeafletMap,
     type Marker as LeafletMarker,
 } from 'leaflet';
+import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { MapContainer, Marker, Polyline, Popup, TileLayer } from 'react-leaflet';
 import type { MapPoint } from '../_lib/itinerary';
@@ -34,18 +35,14 @@ function pinIcon(number: number) {
     });
 }
 
-function markerLabel(point: MapPoint): string {
-    return `Điểm ${point.number}: ${point.name}`;
-}
-
-function onMarkerAdd(point: MapPoint) {
+function onMarkerAdd(label: string) {
     return (event: LeafletEvent) => {
         const marker = event.target as LeafletMarker;
         const element = marker.getElement();
         if (!element) {
             return;
         }
-        element.setAttribute('aria-label', markerLabel(point));
+        element.setAttribute('aria-label', label);
         if (element.dataset.keyboard === 'on') {
             return;
         }
@@ -63,6 +60,8 @@ function onMarkerAdd(point: MapPoint) {
 }
 
 export default function RouteMap({ points, tileUrl, attribution }: RouteMapProps) {
+    const t = useTranslations('itineraries.map');
+    const regionLabel = t('region');
     const [map, setMap] = useState<LeafletMap | null>(null);
 
     useEffect(() => {
@@ -71,13 +70,17 @@ export default function RouteMap({ points, tileUrl, attribution }: RouteMapProps
         }
         const container = map.getContainer();
         container.setAttribute('role', 'region');
-        container.setAttribute('aria-label', 'Bản đồ các điểm dừng');
-    }, [map]);
+        container.setAttribute('aria-label', regionLabel);
+    }, [map, regionLabel]);
 
     const positions = useMemo(() => points.map((point) => point.position), [points]);
     const markers = useMemo(
-        () => points.map((point) => ({ point, icon: pinIcon(point.number), handlers: { add: onMarkerAdd(point) } })),
-        [points],
+        () =>
+            points.map((point) => {
+                const label = t('marker', { number: point.number, name: point.name });
+                return { point, label, icon: pinIcon(point.number), handlers: { add: onMarkerAdd(label) } };
+            }),
+        [points, t],
     );
     const view =
         positions.length > 1
@@ -90,14 +93,8 @@ export default function RouteMap({ points, tileUrl, attribution }: RouteMapProps
             {positions.length > 1 ? (
                 <Polyline positions={positions} interactive={false} pathOptions={ROUTE_STYLE} />
             ) : null}
-            {markers.map(({ point, icon, handlers }) => (
-                <Marker
-                    key={point.number}
-                    position={point.position}
-                    icon={icon}
-                    title={markerLabel(point)}
-                    eventHandlers={handlers}
-                >
+            {markers.map(({ point, label, icon, handlers }) => (
+                <Marker key={point.number} position={point.position} icon={icon} title={label} eventHandlers={handlers}>
                     <Popup>
                         <p className="text-sm font-semibold text-ink">
                             {point.number}. {point.name}

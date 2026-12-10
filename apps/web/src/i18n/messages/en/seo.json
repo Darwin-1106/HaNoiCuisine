@@ -1,0 +1,13 @@
+{
+  "site": {
+    "title": "HaNoiCuisine – Hanoi food",
+    "description": "Where to eat, seasonal dishes, recipes and one-day food itineraries in Hanoi."
+  },
+  "notFound": {
+    "title": "Page not found"
+  },
+  "structuredData": {
+    "recipeCuisine": "Hanoi cuisine",
+    "recipeYield": "{servings, plural, one {# serving} other {# servings}}"
+  }
+}

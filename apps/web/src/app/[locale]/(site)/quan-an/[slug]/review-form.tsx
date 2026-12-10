@@ -3,6 +3,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
+import { useTranslations } from 'next-intl';
 import { buttonClasses } from '@/components/ui/button';
 import { apiFetch } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
@@ -11,10 +12,10 @@ import { ProblemAlert, toProblem, type Problem } from './action-problem';
 import { StarRatingInput } from './star-rating-input';
 
 export const COMMENT_MAX = 2000;
-export const RATING_ERROR = 'Hãy chọn từ 1 đến 5 sao.';
-export const COMMENT_ERROR = `Nhận xét cần từ 1 đến ${COMMENT_MAX} ký tự.`;
 
 type FieldErrors = { rating?: string; comment?: string };
+
+type ErrorMessages = { rating: string; comment: string };
 
 export type ReviewFormResult =
     { kind: 'created'; review: Review } | { kind: 'updated'; review: Review } | { kind: 'conflict' };
@@ -27,18 +28,19 @@ type ReviewFormProps = {
     onCancel: () => void;
 };
 
-function mapFieldErrors(fieldErrors: Record<string, string[]>): FieldErrors {
+function mapFieldErrors(fieldErrors: Record<string, string[]>, messages: ErrorMessages): FieldErrors {
     const found: FieldErrors = {};
     if (fieldErrors.rating?.length) {
-        found.rating = RATING_ERROR;
+        found.rating = messages.rating;
     }
     if (fieldErrors.comment?.length) {
-        found.comment = COMMENT_ERROR;
+        found.comment = messages.comment;
     }
     return found;
 }
 
 export function ReviewForm({ slug, path, initial, onDone, onCancel }: ReviewFormProps) {
+    const t = useTranslations('reviews.form');
     const commentId = useId();
     const [rating, setRating] = useState(initial?.rating ?? 0);
     const [comment, setComment] = useState(initial?.comment ?? '');
@@ -47,6 +49,10 @@ export function ReviewForm({ slug, path, initial, onDone, onCancel }: ReviewForm
     const [pending, setPending] = useState(false);
     const commentRef = useRef<HTMLTextAreaElement>(null);
     const formRef = useRef<HTMLFormElement>(null);
+    const messages: ErrorMessages = {
+        rating: t('ratingError'),
+        comment: t('commentError', { max: String(COMMENT_MAX) }),
+    };
 
     useEffect(() => {
         const radios = formRef.current?.querySelectorAll<HTMLInputElement>('input[type="radio"]');
@@ -69,10 +75,10 @@ export function ReviewForm({ slug, path, initial, onDone, onCancel }: ReviewForm
         const trimmed = comment.trim();
         const found: FieldErrors = {};
         if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-            found.rating = RATING_ERROR;
+            found.rating = messages.rating;
         }
         if (trimmed.length > COMMENT_MAX) {
-            found.comment = COMMENT_ERROR;
+            found.comment = messages.comment;
         }
         if (found.rating || found.comment) {
             showErrors(found);
@@ -112,7 +118,7 @@ export function ReviewForm({ slug, path, initial, onDone, onCancel }: ReviewForm
                 return;
             }
             if (error instanceof ApiError && error.status === 400) {
-                const mapped = mapFieldErrors(error.fieldErrors);
+                const mapped = mapFieldErrors(error.fieldErrors, messages);
                 if (mapped.rating || mapped.comment) {
                     showErrors(mapped);
                     return;
@@ -130,7 +136,7 @@ export function ReviewForm({ slug, path, initial, onDone, onCancel }: ReviewForm
             ref={formRef}
             noValidate
             onSubmit={onSubmit}
-            aria-label={initial ? 'Sửa đánh giá' : 'Viết đánh giá'}
+            aria-label={initial ? t('editLabel') : t('createLabel')}
             className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-4 shadow-card md:p-6"
         >
             <StarRatingInput
@@ -143,7 +149,7 @@ export function ReviewForm({ slug, path, initial, onDone, onCancel }: ReviewForm
             />
             <div className="flex flex-col gap-2">
                 <label htmlFor={commentId} className="text-sm font-semibold text-ink">
-                    Nhận xét <span className="font-normal text-ink-muted">(không bắt buộc)</span>
+                    {t('comment')} <span className="font-normal text-ink-muted">{t('optional')}</span>
                 </label>
                 <textarea
                     ref={commentRef}
@@ -158,7 +164,7 @@ export function ReviewForm({ slug, path, initial, onDone, onCancel }: ReviewForm
                     }}
                     aria-invalid={errors.comment ? true : undefined}
                     aria-describedby={commentMessageId}
-                    placeholder="Món nào ngon, phục vụ ra sao…"
+                    placeholder={t('placeholder')}
                     className={`w-full resize-y rounded-[10px] border bg-surface px-4 py-3 text-base/[26px] text-ink placeholder:text-ink-muted focus:border-line-brand focus:ring-1 focus:ring-line-brand focus:outline-none ${
                         errors.comment ? 'border-line-brand ring-1 ring-line-brand' : 'border-line-input'
                     }`}
@@ -167,14 +173,14 @@ export function ReviewForm({ slug, path, initial, onDone, onCancel }: ReviewForm
                     id={commentMessageId}
                     className={`text-xs font-medium tracking-[0.2px] ${errors.comment ? 'text-ink-brand' : 'text-ink-muted'}`}
                 >
-                    {errors.comment ?? `${length}/${COMMENT_MAX} ký tự`}
+                    {errors.comment ?? t('characters', { length: String(length), max: String(COMMENT_MAX) })}
                 </p>
             </div>
             <div className="flex flex-col">
                 <ProblemAlert problem={problem} path={path} className="not-empty:mb-4" />
                 <div className="flex flex-wrap gap-3">
                     <button type="submit" disabled={pending} className={buttonClasses('primary', 'md')}>
-                        {pending ? 'Đang gửi…' : initial ? 'Lưu thay đổi' : 'Gửi đánh giá'}
+                        {pending ? t('sending') : initial ? t('save') : t('submit')}
                     </button>
                     <button
                         type="button"
@@ -182,7 +188,7 @@ export function ReviewForm({ slug, path, initial, onDone, onCancel }: ReviewForm
                         disabled={pending}
                         className={buttonClasses('secondary', 'md')}
                     >
-                        Huỷ
+                        {t('cancel')}
                     </button>
                 </div>
             </div>

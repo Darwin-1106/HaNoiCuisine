@@ -1,4 +1,5 @@
 // Raised card holding the itinerary map, its heading and a note about stops without a location
+import { useTranslations } from 'next-intl';
 import type { MapPoint } from '../_lib/itinerary';
 import type { MapTiles } from '../_lib/map-tiles';
 import { RouteMapLoader } from './route-map-loader';
@@ -6,6 +7,7 @@ import { RouteMapLoader } from './route-map-loader';
 type RouteMapCardProps = { points: MapPoint[]; stopCount: number; tiles: MapTiles };
 
 export function RouteMapCard({ points, stopCount, tiles }: RouteMapCardProps) {
+    const t = useTranslations('itineraries.map');
     const missing = stopCount - points.length;
 
     return (
@@ -18,10 +20,10 @@ export function RouteMapCard({ points, stopCount, tiles }: RouteMapCardProps) {
             </div>
             <div className="flex flex-col gap-1 px-1">
                 <h2 id="ban-do-lo-trinh" className="text-lg/[26px] font-semibold text-ink max-md:sr-only">
-                    Lộ trình trên bản đồ
+                    {t('title')}
                 </h2>
                 {missing > 0 ? (
-                    <p className="text-sm/[22px] text-ink-secondary">{missing} điểm dừng chưa có vị trí trên bản đồ.</p>
+                    <p className="text-sm/[22px] text-ink-secondary">{t('missing', { count: missing })}</p>
                 ) : null}
             </div>
         </section>

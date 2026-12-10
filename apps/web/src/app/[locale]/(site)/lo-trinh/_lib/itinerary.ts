@@ -1,5 +1,8 @@
 // Itinerary display helpers: slot labels, stop times, the day's time range and map points from stops
-import { TIME_SLOT_LABELS, toCoordinates } from '@/lib/format';
+import { createTranslator, type Locale } from 'next-intl';
+import en from '@/i18n/messages/en/itineraries.json';
+import vi from '@/i18n/messages/vi/itineraries.json';
+import { toCoordinates } from '@/lib/format';
 import type { ItineraryStop, TimeSlot } from '@/lib/api/types';
 
 export type MapPoint = {
@@ -12,8 +15,14 @@ export type MapPoint = {
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
-export function slotLabel(slot: TimeSlot): string {
-    return `Buổi ${TIME_SLOT_LABELS[slot].toLocaleLowerCase('vi-VN')}`;
+const CATALOGS: Record<Locale, typeof vi> = { vi, en };
+
+function slotTranslator(locale: Locale) {
+    return createTranslator({ locale, messages: { itineraries: CATALOGS[locale] }, namespace: 'itineraries.slot' });
+}
+
+export function slotLabel(slot: TimeSlot, locale: Locale): string {
+    return slotTranslator(locale)(slot);
 }
 
 export function formatStartTime(value: string | null): string | null {
@@ -21,9 +30,10 @@ export function formatStartTime(value: string | null): string | null {
     return match ? `${Number(match[1])}:${match[2]}` : null;
 }
 
-export function stopWhen(stop: ItineraryStop): string {
+export function stopWhen(stop: ItineraryStop, locale: Locale): string {
     const time = formatStartTime(stop.startTime);
-    return time ? `${slotLabel(stop.timeSlot)} · ${time}` : slotLabel(stop.timeSlot);
+    const slot = slotLabel(stop.timeSlot, locale);
+    return time ? `${slot} · ${time}` : slot;
 }
 
 export function timeRange(stops: ItineraryStop[]): string | null {
@@ -40,7 +50,7 @@ export function stopAddress(restaurant: NonNullable<ItineraryStop['restaurant']>
     return `${restaurant.address}, ${restaurant.district.name}`;
 }
 
-export function toMapPoints(stops: ItineraryStop[]): MapPoint[] {
+export function toMapPoints(stops: ItineraryStop[], locale: Locale): MapPoint[] {
     return stops.flatMap((stop, index) => {
         const restaurant = stop.restaurant;
         const position = restaurant ? toCoordinates(restaurant.lat, restaurant.lng) : null;
@@ -53,7 +63,7 @@ export function toMapPoints(stops: ItineraryStop[]): MapPoint[] {
                 position,
                 name: restaurant.name,
                 address: stopAddress(restaurant),
-                when: stopWhen(stop),
+                when: stopWhen(stop, locale),
             },
         ];
     });
