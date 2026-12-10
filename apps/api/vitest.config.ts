@@ -8,6 +8,7 @@ export default defineConfig({
         env: {
             CORS_ORIGIN: 'test-origin',
             DATABASE_URL: 'mysql://test@localhost/test',
+            TRUST_PROXY_HOPS: '1',
         },
         mockReset: true,
         restoreMocks: true,

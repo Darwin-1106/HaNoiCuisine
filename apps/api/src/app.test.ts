@@ -93,3 +93,22 @@ describe('Global CSRF protection', () => {
         expect(res.headers['access-control-allow-headers']).toContain('x-csrf-protection');
     });
 });
+
+describe('Trusted proxies', () => {
+    it.each([
+        ['0', [false, false]],
+        ['1', [true, false]],
+        ['2', [true, true]],
+    ] as const)('with TRUST_PROXY_HOPS=%s trusts only that many hops', (hops, expected) => {
+        vi.stubEnv('TRUST_PROXY_HOPS', hops);
+        const trust = createApp().get('trust proxy fn') as (address: string, hop: number) => boolean;
+
+        expect([trust('127.0.0.1', 0), trust('127.0.0.1', 1)]).toEqual(expected);
+    });
+
+    it.each([undefined, '', '-1', '10', '1.5', 'true', ' 1'])('refuses to start with TRUST_PROXY_HOPS=%j', (value) => {
+        vi.stubEnv('TRUST_PROXY_HOPS', value);
+
+        expect(() => createApp()).toThrow(/TRUST_PROXY_HOPS/);
+    });
+});
