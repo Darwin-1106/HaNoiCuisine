@@ -1,4 +1,5 @@
 // Admin edit-article page: loads the article, shows the editor, publication controls and article facts
+import { DeleteEntityButton } from '@/components/admin/delete-entity-button';
 import { notFound } from 'next/navigation';
 import { formatShortDate } from '@/components/admin/format';
 import { AdminPageHeader, MetaRow } from '@/components/admin/layout-blocks';
@@ -27,7 +28,17 @@ export default async function AdminEditArticlePage({ params, searchParams }: Pro
 
     return (
         <>
-            <AdminPageHeader title={`Sửa bài: ${article.title}`} />
+            <AdminPageHeader title={`Sửa bài: ${article.title}`}>
+                <DeleteEntityButton
+                    apiPath={`/admin/articles/${article.id}`}
+                    listHref="/admin/bai-viet"
+                    label="Xoá bài viết"
+                    title="Xoá bài viết này?"
+                >
+                    <strong className="font-semibold text-ink">{article.title}</strong> sẽ bị xoá vĩnh viễn. Không thể
+                    hoàn tác.
+                </DeleteEntityButton>
+            </AdminPageHeader>
             {created ? (
                 <Notice tone="success">Đã tạo bản nháp. Bài chỉ hiện trên trang sau khi bạn xuất bản.</Notice>
             ) : null}

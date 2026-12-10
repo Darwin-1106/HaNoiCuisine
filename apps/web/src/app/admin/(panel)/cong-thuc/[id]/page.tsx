@@ -1,4 +1,5 @@
 // Admin edit recipe page: loads the recipe and the dish picker, 404 for bad ids, sign-in when the session expired
+import { DeleteEntityButton } from '@/components/admin/delete-entity-button';
 import { notFound } from 'next/navigation';
 import { AdminPageHeader } from '@/components/admin/layout-blocks';
 import { adminMetadata } from '@/components/admin/metadata';
@@ -30,7 +31,17 @@ export default async function EditRecipePage({
 
     return (
         <>
-            <AdminPageHeader title={`Sửa công thức: ${recipe.title}`} description={`Món: ${recipe.dish.name}`} />
+            <AdminPageHeader title={`Sửa công thức: ${recipe.title}`} description={`Món: ${recipe.dish.name}`}>
+                <DeleteEntityButton
+                    apiPath={`/admin/recipes/${recipe.id}`}
+                    listHref="/admin/cong-thuc"
+                    label="Xoá công thức"
+                    title="Xoá công thức này?"
+                >
+                    <strong className="font-semibold text-ink">{recipe.title}</strong> cùng nguyên liệu và các bước sẽ
+                    bị xoá vĩnh viễn. Không thể hoàn tác.
+                </DeleteEntityButton>
+            </AdminPageHeader>
             <RecipeForm key={recipe.id} dishes={dishes} recipe={recipe} created={created} />
         </>
     );

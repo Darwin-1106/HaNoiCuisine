@@ -1,4 +1,5 @@
 // Admin edit-itinerary page: loads the itinerary and stop options, 404 for unknown ids, sign-in when the session expired
+import { DeleteEntityButton } from '@/components/admin/delete-entity-button';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { adminButton } from '@/components/admin/button';
@@ -39,6 +40,15 @@ export default async function AdminEditItineraryPage({ params, searchParams }: P
                     Xem trang công khai
                     <span className="sr-only"> (mở tab mới)</span>
                 </Link>
+                <DeleteEntityButton
+                    apiPath={`/admin/itineraries/${found.id}`}
+                    listHref="/admin/lo-trinh"
+                    label="Xoá lộ trình"
+                    title="Xoá lộ trình này?"
+                >
+                    <strong className="font-semibold text-ink">{found.title}</strong> cùng các điểm dừng sẽ bị xoá vĩnh
+                    viễn. Không thể hoàn tác.
+                </DeleteEntityButton>
             </AdminPageHeader>
             <ItineraryForm
                 key={found.id}
