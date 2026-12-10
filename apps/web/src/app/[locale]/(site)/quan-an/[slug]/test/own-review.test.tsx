@@ -1,20 +1,29 @@
-// Own review tests: create, edit, delete with confirm, validation, API errors, 409 switch and page refresh
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+// Own review tests: create, edit, delete with confirm, validation, API errors, 409 switch, page refresh and English UI
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useRouter } from 'next/navigation';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiFetch } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 import type { Review } from '@/lib/api/types';
+import { renderWithIntl } from '@/test/intl';
+import { testMessages } from '@/test/messages';
 import { revalidateRestaurant } from '../actions';
-import { CONFLICT_NOTICE, OwnReview } from '../own-review';
-import { COMMENT_ERROR, RATING_ERROR } from '../review-form';
+import { OwnReview } from '../own-review';
 
 vi.mock('@/lib/api/client', () => ({ apiFetch: vi.fn() }));
 vi.mock('../actions', () => ({ revalidateRestaurant: vi.fn() }));
-vi.mock('next/navigation', () => ({ useRouter: vi.fn() }));
+vi.mock('next/navigation', () => ({
+    useRouter: vi.fn(),
+    usePathname: vi.fn(() => '/quan-an/pho-thin-lo-duc'),
+    redirect: vi.fn(),
+    permanentRedirect: vi.fn(),
+}));
 
 const refresh = vi.fn();
+const RATING_ERROR = testMessages.vi.reviews.form.ratingError;
+const COMMENT_ERROR = 'Nhận xét cần từ 1 đến 2000 ký tự.';
+const CONFLICT_NOTICE = testMessages.vi.reviews.own.conflict;
 const slug = 'pho-thin-lo-duc';
 const path = '/quan-an/pho-thin-lo-duc';
 
@@ -28,7 +37,7 @@ const mine: Review = {
 
 function setup(initialReview: Review | null = null) {
     const user = userEvent.setup();
-    const view = render(<OwnReview slug={slug} path={path} initialReview={initialReview} />);
+    const view = renderWithIntl(<OwnReview slug={slug} path={path} initialReview={initialReview} />);
     return { user, ...view };
 }
 
@@ -357,5 +366,162 @@ describe('OwnReview with a review', () => {
         expect(screen.getByRole('img', { name: '1,0 trên 5 sao' })).toBeInTheDocument();
         rerender(<OwnReview slug={slug} path={path} initialReview={null} />);
         expect(screen.getByRole('button', { name: 'Viết đánh giá' })).toBeInTheDocument();
+    });
+});
+
+describe('OwnReview in English', () => {
+    beforeEach(() => {
+        vi.mocked(useRouter).mockReturnValue({ refresh } as unknown as ReturnType<typeof useRouter>);
+        vi.mocked(revalidateRestaurant).mockResolvedValue(undefined);
+    });
+
+    function setupEnglish(initialReview: Review | null = null) {
+        const user = userEvent.setup();
+        renderWithIntl(<OwnReview slug={slug} path={path} initialReview={initialReview} />, { locale: 'en' });
+        return { user };
+    }
+
+    it('labels the form, stars, comment field and buttons in English', async () => {
+        const { user } = setupEnglish();
+
+        await user.click(screen.getByRole('button', { name: 'Write a review' }));
+
+        const form = screen.getByRole('form', { name: 'Write a review' });
+        const group = within(form).getByRole('group', { name: 'Rating' });
+        expect(within(group).getByRole('radio', { name: '1 star' })).toHaveFocus();
+        expect(within(group).getByRole('radio', { name: '5 stars' })).toBeInTheDocument();
+        expect(within(form).getByLabelText(/Comment/)).toHaveAttribute(
+            'placeholder',
+            'Which dishes stood out, how was the service…',
+        );
+        expect(within(form).getByText('0/2000 characters')).toBeInTheDocument();
+
+        await user.click(within(form).getByRole('button', { name: 'Post review' }));
+
+        expect(within(form).getByText('Choose 1 to 5 stars.')).toBeInTheDocument();
+        expect(apiFetch).not.toHaveBeenCalled();
+    });
+
+    it('posts a new review with English pending and success messages', async () => {
+        let resolve: (value: unknown) => void = () => undefined;
+        vi.mocked(apiFetch).mockReturnValue(new Promise((done) => (resolve = done)));
+        const { user } = setupEnglish();
+        await user.click(screen.getByRole('button', { name: 'Write a review' }));
+        const form = screen.getByRole('form', { name: 'Write a review' });
+        expect(within(form).getByText('(optional)')).toBeInTheDocument();
+        await user.click(within(form).getByRole('radio', { name: '5 stars' }));
+
+        await user.click(within(form).getByRole('button', { name: 'Post review' }));
+
+        expect(within(form).getByRole('button', { name: 'Sending…' })).toBeDisabled();
+        resolve({ review: { ...mine, rating: 5 } });
+        expect(await screen.findByRole('heading', { name: 'Your review' })).toBeInTheDocument();
+        expect(screen.getByRole('status')).toHaveTextContent('Thanks, your review is now live.');
+    });
+
+    it('edits an existing review with English labels and the saved message', async () => {
+        vi.mocked(apiFetch).mockResolvedValue(undefined);
+        const { user } = setupEnglish(mine);
+
+        await user.click(screen.getByRole('button', { name: 'Edit' }));
+        const form = screen.getByRole('form', { name: 'Edit review' });
+        await user.click(within(form).getByRole('radio', { name: '2 stars' }));
+        await user.click(within(form).getByRole('button', { name: 'Save changes' }));
+
+        expect(apiFetch).toHaveBeenCalledWith('/restaurants/pho-thin-lo-duc/reviews/me', {
+            method: 'PATCH',
+            json: { rating: 2 },
+        });
+        expect(await screen.findByRole('status')).toHaveTextContent('Changes saved.');
+        expect(screen.getByRole('button', { name: 'Edit' })).toHaveFocus();
+    });
+
+    it('switches to editing on 409 with the English conflict notice', async () => {
+        vi.mocked(apiFetch).mockImplementation(async (_url, init) => {
+            if (init?.method === 'POST') {
+                throw new ApiError(409, 'Bạn đã đánh giá quán này');
+            }
+            return { review: mine };
+        });
+        const { user } = setupEnglish();
+        await user.click(screen.getByRole('button', { name: 'Write a review' }));
+        await user.click(screen.getByRole('radio', { name: '5 stars' }));
+
+        await user.click(screen.getByRole('button', { name: 'Post review' }));
+
+        expect(await screen.findByRole('form', { name: 'Edit review' })).toBeInTheDocument();
+        expect(screen.getByRole('status')).toHaveTextContent(
+            "You've already reviewed this restaurant. You can edit your review below.",
+        );
+        expect(screen.queryByText(/Bạn đã đánh giá/)).not.toBeInTheDocument();
+    });
+
+    it('shows the English pending label while the review is being deleted', async () => {
+        vi.mocked(apiFetch).mockReturnValue(new Promise(() => undefined));
+        const { user } = setupEnglish(mine);
+        await user.click(screen.getByRole('button', { name: 'Delete' }));
+
+        await user.click(screen.getByRole('button', { name: 'Delete review' }));
+
+        expect(screen.getByRole('button', { name: 'Deleting…' })).toBeDisabled();
+    });
+
+    it('maps API field errors to English messages', async () => {
+        vi.mocked(apiFetch).mockRejectedValue(new ApiError(400, 'Dữ liệu không hợp lệ', { comment: ['Too small'] }));
+        const { user } = setupEnglish();
+        await user.click(screen.getByRole('button', { name: 'Write a review' }));
+        await user.click(screen.getByRole('radio', { name: '4 stars' }));
+        await user.type(screen.getByLabelText(/Comment/), 'x');
+
+        await user.click(screen.getByRole('button', { name: 'Post review' }));
+
+        expect(await screen.findByText('Comments must be 1 to 2000 characters long.')).toBeInTheDocument();
+        expect(screen.queryByText('Dữ liệu không hợp lệ')).not.toBeInTheDocument();
+    });
+
+    it('replaces Vietnamese API messages with English ones by status', async () => {
+        vi.mocked(apiFetch).mockRejectedValue(new ApiError(404, 'Không tìm thấy quán'));
+        const { user } = setupEnglish();
+        await user.click(screen.getByRole('button', { name: 'Write a review' }));
+        await user.click(screen.getByRole('radio', { name: '2 stars' }));
+
+        await user.click(screen.getByRole('button', { name: 'Post review' }));
+
+        const form = screen.getByRole('form', { name: 'Write a review' });
+        await waitFor(() =>
+            expect(within(form).getByRole('alert')).toHaveTextContent(
+                "This item couldn't be found. It may have been removed.",
+            ),
+        );
+        expect(screen.queryByText(/Không tìm thấy quán/)).not.toBeInTheDocument();
+    });
+
+    it('links to the English sign-in page with the English page as next', async () => {
+        vi.mocked(apiFetch).mockRejectedValue(new ApiError(401, 'Bạn chưa đăng nhập'));
+        const { user } = setupEnglish(mine);
+        await user.click(screen.getByRole('button', { name: 'Delete' }));
+
+        await user.click(screen.getByRole('button', { name: 'Delete review' }));
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('Your session has expired. Please sign in again.');
+        expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+            'href',
+            '/en/dang-nhap?next=%2Fen%2Fquan-an%2Fpho-thin-lo-duc',
+        );
+    });
+
+    it('shows the own review card and the delete confirmation in English', async () => {
+        vi.mocked(apiFetch).mockResolvedValue(undefined);
+        const { user } = setupEnglish({ ...mine, comment: null });
+
+        const card = within(screen.getByRole('region', { name: 'Your review' }));
+        expect(card.getByText("You haven't written a comment.")).toBeInTheDocument();
+        await user.click(card.getByRole('button', { name: 'Delete' }));
+        const confirm = screen.getByRole('group', { name: "Delete your review? This can't be undone." });
+        expect(within(confirm).getByRole('button', { name: 'Keep it' })).toHaveFocus();
+
+        await user.click(within(confirm).getByRole('button', { name: 'Delete review' }));
+
+        expect(await screen.findByRole('status')).toHaveTextContent('Your review has been deleted.');
     });
 });

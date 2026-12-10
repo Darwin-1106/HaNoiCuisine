@@ -1,4 +1,4 @@
-// Structured data tests: Restaurant, Recipe and Article JSON-LD built only from fields the API really has
+// Structured data tests: Restaurant, Recipe and Article JSON-LD from real API fields, labels in the page locale
 import { describe, expect, it } from 'vitest';
 import type { RestaurantDetail } from '@/lib/api/types';
 import { autumnArticle, phoRecipe, phoThinDetail } from '@/test/fixtures';
@@ -50,7 +50,7 @@ describe('restaurantJsonLd', () => {
             reviews: [review(1, 5), review(2, 4), review(3, 4)],
         };
 
-        expect(restaurantJsonLd(restaurant, url)).toEqual({
+        expect(restaurantJsonLd(restaurant, url, 'vi')).toEqual({
             '@context': 'https://schema.org',
             '@type': 'Restaurant',
             name: 'Phở Thìn Lò Đúc',
@@ -88,6 +88,7 @@ describe('restaurantJsonLd', () => {
                 coverImage: 'http://insecure.example.test/a.jpg',
             },
             url,
+            'vi',
         );
 
         for (const key of ['aggregateRating', 'geo', 'priceRange', 'telephone', 'image', 'description']) {
@@ -95,8 +96,14 @@ describe('restaurantJsonLd', () => {
         }
     });
 
+    it('formats the price range for English pages', () => {
+        expect(restaurantJsonLd(phoThinDetail, `${URL_BASE}/en/quan-an/pho-thin-lo-duc`, 'en').priceRange).toBe(
+            '50,000 VND – 80,000 VND',
+        );
+    });
+
     it('adds an https cover image', () => {
-        const data = restaurantJsonLd({ ...phoThinDetail, coverImage: 'https://cdn.example.test/pho.jpg' }, url);
+        const data = restaurantJsonLd({ ...phoThinDetail, coverImage: 'https://cdn.example.test/pho.jpg' }, url, 'vi');
         expect(data.image).toBe('https://cdn.example.test/pho.jpg');
     });
 });
@@ -110,7 +117,7 @@ describe('recipeJsonLd', () => {
             ingredients: [...phoRecipe.ingredients, { name: 'Hành lá', quantity: null, unit: null }],
         };
 
-        expect(recipeJsonLd(recipe, url)).toEqual({
+        expect(recipeJsonLd(recipe, url, 'vi')).toEqual({
             '@context': 'https://schema.org',
             '@type': 'Recipe',
             name: 'Cách nấu phở bò Hà Nội',
@@ -124,11 +131,22 @@ describe('recipeJsonLd', () => {
                 { '@type': 'HowToStep', position: 1, text: 'Chần xương bò.' },
                 { '@type': 'HowToStep', position: 2, text: 'Ninh xương 4 tiếng.' },
             ],
+            inLanguage: 'vi-VN',
         });
     });
 
+    it('labels cuisine and yield in English on English pages but declares the Vietnamese content language', () => {
+        const data = recipeJsonLd(phoRecipe, `${URL_BASE}/en/cong-thuc/cach-nau-pho-bo`, 'en');
+
+        expect(data.inLanguage).toBe('vi-VN');
+
+        expect(data.recipeCuisine).toBe('Hanoi cuisine');
+        expect(data.recipeYield).toBe('4 servings');
+        expect(recipeJsonLd({ ...phoRecipe, servings: 1 }, url, 'en').recipeYield).toBe('1 serving');
+    });
+
     it('leaves out total time and image when unknown or not https', () => {
-        const data = recipeJsonLd({ ...phoRecipe, cookMinutes: null, image: 'ftp://x.test/a.jpg' }, url);
+        const data = recipeJsonLd({ ...phoRecipe, cookMinutes: null, image: 'ftp://x.test/a.jpg' }, url, 'vi');
         expect(data).not.toHaveProperty('totalTime');
         expect(data).not.toHaveProperty('image');
     });

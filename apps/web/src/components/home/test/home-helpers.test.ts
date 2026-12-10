@@ -1,6 +1,9 @@
 // Pure home helper tests: season pick, labels, links, table rotation math and fan geometry
+import { createTranslator } from 'next-intl';
 import { describe, expect, it } from 'vitest';
+import { seasonLabel as seasonsPageLabel } from '@/app/[locale]/(site)/mon-theo-mua/season';
 import { bunCha, phoBo } from '@/test/fixtures';
+import { testMessages } from '@/test/messages';
 import { arcOffsetPercent, panelAngles, pointAt, upperArcPath, wedgePath } from '../fan-geometry';
 import {
     currentSeasonSlug,
@@ -12,6 +15,9 @@ import {
     toHomeDish,
 } from '../home-data';
 import { nearestAngle, plateAngle, plateFactors, restingRotation } from '../table-motion';
+
+const dishT = (locale: 'vi' | 'en') =>
+    createTranslator({ locale, messages: testMessages[locale], namespace: 'home.dish' });
 
 describe('home data', () => {
     it('maps months to Hà Nội seasons in the Asia/Ho_Chi_Minh time zone', () => {
@@ -30,9 +36,29 @@ describe('home data', () => {
     });
 
     it('builds season labels and eyebrows', () => {
-        expect(seasonLabel('Đông')).toBe('Mùa đông');
-        expect(dishEyebrow(toHomeDish(phoBo))).toBe('Món theo mùa · Mùa đông');
-        expect(dishEyebrow({ ...toHomeDish(phoBo), seasons: [] })).toBe('Món Hà Nội');
+        const t = dishT('vi');
+        expect(seasonLabel({ name: 'Đông', slug: 'dong' }, t)).toBe('Mùa đông');
+        expect(seasonLabel({ name: 'Mưa', slug: 'mua' }, t)).toBe('Mùa mưa');
+        expect(dishEyebrow(toHomeDish(phoBo), t)).toBe('Món theo mùa · Mùa đông');
+        expect(dishEyebrow({ ...toHomeDish(phoBo), seasons: [] }, t)).toBe('Món Hà Nội');
+    });
+
+    it('builds English season labels and eyebrows, keeping unknown season names', () => {
+        const t = dishT('en');
+        expect(seasonLabel({ name: 'Xuân', slug: 'xuan' }, t)).toBe('Spring');
+        expect(seasonLabel({ name: 'Hạ', slug: 'ha' }, t)).toBe('Summer');
+        expect(seasonLabel({ name: 'Thu', slug: 'thu' }, t)).toBe('Autumn');
+        expect(seasonLabel({ name: 'Mưa', slug: 'mua' }, t)).toBe('Mưa');
+        expect(dishEyebrow(toHomeDish(phoBo), t)).toBe('Seasonal dish · Winter');
+        expect(dishEyebrow({ ...toHomeDish(phoBo), seasons: [] }, t)).toBe('Hanoi dish');
+    });
+
+    it('labels an unknown season the same way as the seasonal dishes page in both locales', () => {
+        const unknown = { name: 'Mưa', slug: 'mua' };
+        for (const locale of ['vi', 'en'] as const) {
+            const seasonsT = createTranslator({ locale, messages: testMessages[locale], namespace: 'seasons' });
+            expect(seasonLabel(unknown, dishT(locale))).toBe(seasonsPageLabel(unknown, seasonsT));
+        }
     });
 
     it('keeps only the fields the client needs', () => {

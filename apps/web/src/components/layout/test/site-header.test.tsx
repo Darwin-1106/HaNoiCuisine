@@ -1,14 +1,18 @@
-// Site header tests: logo, section nav with active marker, search, sign-in or account menu, and the menu drawer
-import { render, screen, within } from '@testing-library/react';
+// Site header tests: logo, section nav, language switcher, search, sign-in or account menu, menu drawer, both locales
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiFetch } from '@/lib/api/client';
+import { renderWithIntl } from '@/test/intl';
 import { SiteHeader } from '../site-header';
 
 vi.mock('next/navigation', () => ({
     usePathname: vi.fn(),
     useRouter: vi.fn(),
+    useSearchParams: vi.fn(),
+    redirect: vi.fn(),
+    permanentRedirect: vi.fn(),
 }));
 
 vi.mock('@/lib/api/client', () => ({
@@ -25,18 +29,21 @@ function stopNavigation(event: MouseEvent) {
 describe('SiteHeader', () => {
     beforeEach(() => {
         pathname.mockReturnValue('/quan-an');
+        vi.mocked(useSearchParams).mockReturnValue(
+            new URLSearchParams() as unknown as ReturnType<typeof useSearchParams>,
+        );
         vi.mocked(useRouter).mockReturnValue(router as unknown as ReturnType<typeof useRouter>);
         vi.mocked(apiFetch).mockResolvedValue(undefined);
     });
 
     it('links the logo with the HàNội Cuisine wordmark to the home page', () => {
-        render(<SiteHeader />);
+        renderWithIntl(<SiteHeader />);
 
         expect(screen.getByRole('link', { name: 'HàNội Cuisine' })).toHaveAttribute('href', '/');
     });
 
     it('renders the six sections in design order on inner pages', () => {
-        render(<SiteHeader />);
+        renderWithIntl(<SiteHeader />);
 
         const nav = screen.getByRole('navigation', { name: 'Điều hướng chính' });
         const links = within(nav)
@@ -54,7 +61,7 @@ describe('SiteHeader', () => {
 
     it('marks the current section, including its detail pages, and not prefix look-alikes', () => {
         pathname.mockReturnValue('/quan-an/pho-thin');
-        const { unmount } = render(<SiteHeader />);
+        const { unmount } = renderWithIntl(<SiteHeader />);
         const nav = screen.getByRole('navigation', { name: 'Điều hướng chính' });
 
         expect(within(nav).getByRole('link', { name: 'Quán ăn' })).toHaveAttribute('aria-current', 'page');
@@ -62,19 +69,19 @@ describe('SiteHeader', () => {
         unmount();
 
         pathname.mockReturnValue('/quan-an-moi');
-        render(<SiteHeader />);
+        renderWithIntl(<SiteHeader />);
         expect(screen.getByRole('link', { name: 'Quán ăn' })).not.toHaveAttribute('aria-current');
     });
 
     it('links the search icon button to the search page', () => {
-        render(<SiteHeader />);
+        renderWithIntl(<SiteHeader />);
 
         expect(screen.getByRole('link', { name: 'Tìm kiếm' })).toHaveAttribute('href', '/tim-kiem');
     });
 
     it('hides the section nav on the home page and keeps the menu button', () => {
         pathname.mockReturnValue('/');
-        render(<SiteHeader />);
+        renderWithIntl(<SiteHeader />);
 
         expect(screen.queryByRole('navigation', { name: 'Điều hướng chính' })).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Mở menu' })).toBeInTheDocument();
@@ -82,7 +89,7 @@ describe('SiteHeader', () => {
 
     it('shows a sign-in link that returns to the current page when signed out', () => {
         pathname.mockReturnValue('/quan-an/pho-thin');
-        render(<SiteHeader />);
+        renderWithIntl(<SiteHeader />);
 
         expect(screen.getByRole('link', { name: 'Đăng nhập' })).toHaveAttribute(
             'href',
@@ -91,7 +98,7 @@ describe('SiteHeader', () => {
     });
 
     it('shows the account button with the name instead of sign-in when signed in', () => {
-        render(<SiteHeader user={{ name: 'Lan', role: 'USER' }} />);
+        renderWithIntl(<SiteHeader user={{ name: 'Lan', role: 'USER' }} />);
 
         expect(screen.queryByRole('link', { name: 'Đăng nhập' })).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Tài khoản Lan' })).toHaveAttribute('aria-haspopup', 'menu');
@@ -99,7 +106,7 @@ describe('SiteHeader', () => {
 
     it('opens the drawer with every link, search and sign-in, and moves focus to close', async () => {
         const user = userEvent.setup();
-        render(<SiteHeader />);
+        renderWithIntl(<SiteHeader />);
         const button = screen.getByRole('button', { name: 'Mở menu' });
 
         expect(button).toHaveAttribute('aria-expanded', 'false');
@@ -124,7 +131,7 @@ describe('SiteHeader', () => {
 
     it('closes the drawer with Escape and returns focus to the menu button', async () => {
         const user = userEvent.setup();
-        render(<SiteHeader />);
+        renderWithIntl(<SiteHeader />);
         const button = screen.getByRole('button', { name: 'Mở menu' });
 
         await user.click(button);
@@ -137,7 +144,7 @@ describe('SiteHeader', () => {
 
     it('closes the drawer with the close button and the overlay, returning focus', async () => {
         const user = userEvent.setup();
-        render(<SiteHeader />);
+        renderWithIntl(<SiteHeader />);
         const button = screen.getByRole('button', { name: 'Mở menu' });
 
         await user.click(button);
@@ -153,7 +160,7 @@ describe('SiteHeader', () => {
 
     it('closes the drawer when a link is chosen', async () => {
         const user = userEvent.setup();
-        render(<SiteHeader />);
+        renderWithIntl(<SiteHeader />);
         document.addEventListener('click', stopNavigation);
 
         await user.click(screen.getByRole('button', { name: 'Mở menu' }));
@@ -165,7 +172,7 @@ describe('SiteHeader', () => {
 
     it('keeps Tab focus inside the open drawer', async () => {
         const user = userEvent.setup();
-        render(<SiteHeader />);
+        renderWithIntl(<SiteHeader />);
 
         await user.click(screen.getByRole('button', { name: 'Mở menu' }));
         const dialog = screen.getByRole('dialog');
@@ -181,7 +188,7 @@ describe('SiteHeader', () => {
 
     it('locks page scroll while the drawer is open', async () => {
         const user = userEvent.setup();
-        render(<SiteHeader />);
+        renderWithIntl(<SiteHeader />);
 
         await user.click(screen.getByRole('button', { name: 'Mở menu' }));
         expect(document.body.style.overflow).toBe('hidden');
@@ -191,7 +198,7 @@ describe('SiteHeader', () => {
 
     it('shows favorites, admin for admins and sign-out in the drawer when signed in', async () => {
         const user = userEvent.setup();
-        render(<SiteHeader user={{ name: 'Minh', role: 'ADMIN' }} />);
+        renderWithIntl(<SiteHeader user={{ name: 'Minh', role: 'ADMIN' }} />);
 
         await user.click(screen.getByRole('button', { name: 'Mở menu' }));
         const dialog = screen.getByRole('dialog');
@@ -204,7 +211,7 @@ describe('SiteHeader', () => {
 
     it('hides the admin link in the drawer for a regular reader', async () => {
         const user = userEvent.setup();
-        render(<SiteHeader user={{ name: 'Lan', role: 'USER' }} />);
+        renderWithIntl(<SiteHeader user={{ name: 'Lan', role: 'USER' }} />);
 
         await user.click(screen.getByRole('button', { name: 'Mở menu' }));
 
@@ -213,7 +220,7 @@ describe('SiteHeader', () => {
 
     it('signs out from the drawer, then goes home and refreshes', async () => {
         const user = userEvent.setup();
-        render(<SiteHeader user={{ name: 'Lan', role: 'USER' }} />);
+        renderWithIntl(<SiteHeader user={{ name: 'Lan', role: 'USER' }} />);
 
         await user.click(screen.getByRole('button', { name: 'Mở menu' }));
         await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Đăng xuất' }));
@@ -222,5 +229,99 @@ describe('SiteHeader', () => {
         expect(router.replace).toHaveBeenCalledWith('/');
         expect(router.refresh).toHaveBeenCalled();
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('offers both languages for the current page and query, marking Vietnamese as current', () => {
+        pathname.mockReturnValue('/quan-an');
+        vi.mocked(useSearchParams).mockReturnValue(
+            new URLSearchParams('district=hoan-kiem&page=2') as unknown as ReturnType<typeof useSearchParams>,
+        );
+        renderWithIntl(<SiteHeader />);
+
+        const languages = screen.getByRole('navigation', { name: 'Ngôn ngữ' });
+        const vietnamese = within(languages).getByRole('link', { name: 'Tiếng Việt' });
+        const english = within(languages).getByRole('link', { name: 'English' });
+        expect(vietnamese).toHaveAttribute('href', '/quan-an?district=hoan-kiem&page=2');
+        expect(vietnamese).toHaveAttribute('lang', 'vi');
+        expect(vietnamese).toHaveAttribute('aria-current', 'true');
+        expect(english).toHaveAttribute('href', '/en/quan-an?district=hoan-kiem&page=2');
+        expect(english).toHaveAttribute('lang', 'en');
+        expect(english).toHaveAttribute('hreflang', 'en');
+        expect(english).not.toHaveAttribute('aria-current');
+    });
+
+    it('renders the English header on /en pages with prefixed links and the right active section', () => {
+        pathname.mockReturnValue('/en/quan-an/pho-thin');
+        renderWithIntl(<SiteHeader />, { locale: 'en' });
+
+        const nav = screen.getByRole('navigation', { name: 'Main navigation' });
+        expect(
+            within(nav)
+                .getAllByRole('link')
+                .map((a) => [a.textContent, a.getAttribute('href')]),
+        ).toEqual([
+            ['Home', '/en'],
+            ['Restaurants', '/en/quan-an'],
+            ['Seasonal dishes', '/en/mon-theo-mua'],
+            ['Recipes', '/en/cong-thuc'],
+            ['Guides', '/en/cam-nang'],
+            ['Day itineraries', '/en/lo-trinh'],
+        ]);
+        expect(within(nav).getByRole('link', { name: 'Restaurants' })).toHaveAttribute('aria-current', 'page');
+        expect(screen.getByRole('link', { name: 'HàNội Cuisine' })).toHaveAttribute('href', '/en');
+        expect(screen.getByRole('link', { name: 'Search' })).toHaveAttribute('href', '/en/tim-kiem');
+        expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+            'href',
+            '/en/dang-nhap?next=%2Fen%2Fquan-an%2Fpho-thin',
+        );
+
+        const languages = screen.getByRole('navigation', { name: 'Language' });
+        expect(within(languages).getByRole('link', { name: 'Tiếng Việt' })).toHaveAttribute(
+            'href',
+            '/quan-an/pho-thin',
+        );
+        expect(within(languages).getByRole('link', { name: 'English' })).toHaveAttribute('aria-current', 'true');
+    });
+
+    it('treats /en as the English home page', () => {
+        pathname.mockReturnValue('/en');
+        renderWithIntl(<SiteHeader />, { locale: 'en' });
+
+        expect(screen.queryByRole('navigation', { name: 'Main navigation' })).not.toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/en/dang-nhap');
+        expect(screen.getByRole('link', { name: 'Tiếng Việt' })).toHaveAttribute('href', '/');
+    });
+
+    it('shows the language switcher in the drawer and closes the drawer when a language is chosen', async () => {
+        const user = userEvent.setup();
+        renderWithIntl(<SiteHeader />);
+        document.addEventListener('click', stopNavigation);
+
+        await user.click(screen.getByRole('button', { name: 'Mở menu' }));
+        const dialog = screen.getByRole('dialog');
+        const languages = within(dialog).getByRole('navigation', { name: 'Ngôn ngữ' });
+        await user.click(within(languages).getByRole('link', { name: 'English' }));
+        document.removeEventListener('click', stopNavigation);
+
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('translates the drawer, greeting and sign-out in English and keeps the admin link unprefixed', async () => {
+        const user = userEvent.setup();
+        pathname.mockReturnValue('/en/cam-nang');
+        renderWithIntl(<SiteHeader user={{ name: 'Minh', role: 'ADMIN' }} />, { locale: 'en' });
+
+        await user.click(screen.getByRole('button', { name: 'Open menu' }));
+        const dialog = screen.getByRole('dialog', { name: 'Menu' });
+
+        expect(within(dialog).getByRole('button', { name: 'Close menu' })).toHaveFocus();
+        expect(dialog).toHaveTextContent('Hello, Minh');
+        expect(within(dialog).getByRole('link', { name: 'Favourites' })).toHaveAttribute('href', '/en/yeu-thich');
+        expect(within(dialog).getByRole('link', { name: 'Admin' })).toHaveAttribute('href', '/admin');
+        const menu = within(dialog).getByRole('navigation', { name: 'Main menu' });
+        expect(within(menu).getByRole('link', { name: /Guides/ })).toHaveAttribute('aria-current', 'page');
+
+        await user.click(within(dialog).getByRole('button', { name: 'Sign out' }));
+        expect(router.replace).toHaveBeenCalledWith('/en');
     });
 });

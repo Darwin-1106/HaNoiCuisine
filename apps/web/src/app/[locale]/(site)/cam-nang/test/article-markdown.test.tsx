@@ -1,6 +1,7 @@
-// Markdown renderer tests: raw HTML skipped, safe link handling, GFM tables, images dropped, h1 demoted
-import { render, screen } from '@testing-library/react';
+// Markdown renderer tests: raw HTML skipped, safe link handling, GFM tables, images dropped, h1 demoted, English labels
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { renderWithIntl as render } from '@/test/intl';
 import { ArticleMarkdown } from '../_components/article-markdown';
 
 describe('ArticleMarkdown', () => {
@@ -36,6 +37,35 @@ describe('ArticleMarkdown', () => {
         expect(screen.getByRole('link', { name: 'Quán' })).toHaveAttribute('href', '/quan-an/pho-thin');
     });
 
+    it('keeps same-site links on the English site with the /en prefix', () => {
+        render(
+            <ArticleMarkdown
+                content={
+                    '[Quán](/quan-an/pho-thin) · [Món](/vi/mon-an/pho-bo?season=dong) · [Chú thích](#ghi-chu) · [Thư](mailto:hello@example.com)'
+                }
+            />,
+            { locale: 'en' },
+        );
+
+        expect(screen.getByRole('link', { name: 'Quán' })).toHaveAttribute('href', '/en/quan-an/pho-thin');
+        expect(screen.getByRole('link', { name: 'Món' })).toHaveAttribute('href', '/en/mon-an/pho-bo?season=dong');
+        expect(screen.getByRole('link', { name: 'Chú thích' })).toHaveAttribute('href', '#ghi-chu');
+        expect(screen.getByRole('link', { name: 'Thư' })).toHaveAttribute('href', 'mailto:hello@example.com');
+    });
+
+    it('marks the Vietnamese article body with lang="vi" on English pages but keeps the footnote label in English', () => {
+        const { container } = render(<ArticleMarkdown content={'Phở ngon[^1]\n\n[^1]: Ghi chú.'} />, { locale: 'en' });
+
+        expect(container.querySelector('.article-prose')).toHaveAttribute('lang', 'vi');
+        expect(screen.getByRole('heading', { name: 'Footnotes' })).toHaveAttribute('lang', 'en');
+    });
+
+    it('adds no lang attribute to the article body on Vietnamese pages', () => {
+        const { container } = render(<ArticleMarkdown content="Phở ngon" />);
+
+        expect(container.querySelector('.article-prose')).not.toHaveAttribute('lang');
+    });
+
     it('renders unsafe or protocol-relative links as plain text', () => {
         render(
             <ArticleMarkdown
@@ -57,6 +87,26 @@ describe('ArticleMarkdown', () => {
         expect(screen.getByRole('heading', { level: 2, name: 'Tiêu đề' })).toBeInTheDocument();
         expect(screen.getByRole('table')).toBeInTheDocument();
         expect(screen.getByRole('cell', { name: 'Phở' })).toBeInTheDocument();
+    });
+
+    it('labels new-tab links and footnotes in English', () => {
+        render(<ArticleMarkdown content={'[Map](https://maps.example.com/pho) note[^1]\n\n[^1]: Source.'} />, {
+            locale: 'en',
+        });
+
+        expect(screen.getByRole('link', { name: /^Map\s*\(opens in a new tab\)$/ })).toHaveAttribute(
+            'target',
+            '_blank',
+        );
+        expect(screen.getByRole('heading', { name: 'Footnotes' })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Back to content' })).toBeInTheDocument();
+    });
+
+    it('labels footnotes in Vietnamese by default', () => {
+        render(<ArticleMarkdown content={'Ghi chú[^1]\n\n[^1]: Nguồn.'} />);
+
+        expect(screen.getByRole('heading', { name: 'Chú thích' })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Quay lại nội dung' })).toBeInTheDocument();
     });
 
     it('drops Markdown images', () => {

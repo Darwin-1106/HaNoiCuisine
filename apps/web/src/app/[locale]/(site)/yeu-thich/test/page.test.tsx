@@ -1,10 +1,11 @@
-// Favorites page tests: sign-in redirect, list with pagination, empty states, outage and noindex metadata
-import { render, screen, within } from '@testing-library/react';
+// Favorites page tests: sign-in redirect, list with pagination, empty states, outage, noindex metadata and English UI
+import { screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiGetAsUser } from '@/lib/api/server';
 import type { FavoriteItem, Page, PublicUser } from '@/lib/api/types';
 import { getCurrentUser } from '@/lib/auth';
-import FavoritesPage, { metadata } from '../page';
+import { renderWithIntl } from '@/test/intl';
+import FavoritesPage, { generateMetadata } from '../page';
 
 vi.mock('@/lib/api/server', () => ({ apiGetAsUser: vi.fn() }));
 vi.mock('@/lib/auth', () => ({ getCurrentUser: vi.fn() }));
@@ -19,6 +20,8 @@ vi.mock('next/navigation', () => ({
         }
     }),
     useRouter: vi.fn(() => ({ refresh: vi.fn() })),
+    usePathname: vi.fn(() => '/yeu-thich'),
+    permanentRedirect: vi.fn(),
 }));
 
 const reader = { id: 5, name: 'Toàn', role: 'USER' } as unknown as PublicUser;
@@ -32,9 +35,16 @@ function favorites(overrides: Partial<Page<FavoriteItem>> = {}): Page<FavoriteIt
     return { items, total: 2, page: 1, limit: 12, ...overrides };
 }
 
-async function renderPage(searchParams: Record<string, string | string[]> = {}) {
-    render(await FavoritesPage({ searchParams: Promise.resolve(searchParams) }));
+async function renderPage(searchParams: Record<string, string | string[]> = {}, locale: 'vi' | 'en' = 'vi') {
+    renderWithIntl(
+        await FavoritesPage({ params: Promise.resolve({ locale }), searchParams: Promise.resolve(searchParams) }),
+        { locale },
+    );
 }
+
+beforeEach(() => {
+    vi.stubEnv('SITE_URL', 'https://hanoicuisine.test');
+});
 
 describe('FavoritesPage', () => {
     beforeEach(() => {
@@ -116,9 +126,77 @@ describe('FavoritesPage', () => {
         expect(screen.queryByRole('list')).not.toBeInTheDocument();
     });
 
-    it('is never indexed', () => {
+    it('is never indexed', async () => {
+        const metadata = await generateMetadata({ params: Promise.resolve({ locale: 'vi' }) });
+
         expect(metadata.robots).toEqual({ index: false, follow: false });
         expect(metadata.title).toBe('Quán yêu thích');
-        expect(metadata.description).toBeTruthy();
+        expect(metadata.description).toBe('Những quán ăn bạn đã lưu trên HàNội Cuisine.');
+        expect(metadata.alternates?.canonical).toBe('https://hanoicuisine.test/yeu-thich');
+    });
+});
+
+describe('FavoritesPage in English', () => {
+    beforeEach(() => {
+        vi.mocked(getCurrentUser).mockResolvedValue(reader);
+        vi.mocked(apiGetAsUser).mockResolvedValue(favorites());
+    });
+
+    it('redirects signed-out readers to the English sign-in page and back', async () => {
+        vi.mocked(getCurrentUser).mockResolvedValue(null);
+
+        await expect(renderPage({}, 'en')).rejects.toThrow('NEXT_REDIRECT /en/dang-nhap?next=%2Fen%2Fyeu-thich');
+    });
+
+    it('lists the saved restaurants with English labels and /en links', async () => {
+        vi.mocked(apiGetAsUser).mockResolvedValue(favorites({ page: 1, total: 26 }));
+
+        await renderPage({}, 'en');
+
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Favourite restaurants');
+        expect(screen.getByText('26 saved restaurants')).toBeInTheDocument();
+        const cards = within(screen.getByRole('list', { name: 'Saved restaurants' })).getAllByRole('listitem');
+        expect(within(cards[0]).getByRole('link', { name: 'Phở Thìn Lò Đúc' })).toHaveAttribute(
+            'href',
+            '/en/quan-an/pho-thin-lo-duc',
+        );
+        expect(within(cards[0]).getByRole('img', { name: 'Photo of Phở Thìn Lò Đúc' })).toBeInTheDocument();
+        expect(within(cards[1]).getByRole('button', { name: 'Remove Bún chả Hương Liên' })).toHaveTextContent('Remove');
+        const pagination = within(screen.getByRole('navigation', { name: 'Pagination' }));
+        expect(pagination.getByRole('link', { name: '2' })).toHaveAttribute('href', '/en/yeu-thich?page=2');
+    });
+
+    it('shows the English empty state with a link to the English restaurant list', async () => {
+        vi.mocked(apiGetAsUser).mockResolvedValue(favorites({ items: [], total: 0 }));
+
+        await renderPage({}, 'en');
+
+        expect(screen.getByText("You haven't saved any restaurants yet")).toBeInTheDocument();
+        expect(screen.getByText('Select “Save” on a restaurant page to add it here.')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Explore restaurants' })).toHaveAttribute('href', '/en/quan-an');
+    });
+
+    it('offers the English first page when the page is past the end', async () => {
+        vi.mocked(apiGetAsUser).mockResolvedValue(favorites({ items: [], total: 3, page: 9 }));
+
+        await renderPage({ page: '9' }, 'en');
+
+        expect(screen.getByText('No restaurants on this page')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Back to the first page' })).toHaveAttribute('href', '/en/yeu-thich');
+    });
+
+    it('builds English noindex metadata with the English canonical', async () => {
+        const metadata = await generateMetadata({ params: Promise.resolve({ locale: 'en' }) });
+
+        expect(metadata).toMatchObject({
+            title: 'Favourite restaurants',
+            description: "The restaurants you've saved on HàNội Cuisine.",
+            robots: { index: false, follow: false },
+            alternates: {
+                canonical: 'https://hanoicuisine.test/en/yeu-thich',
+                languages: { vi: 'https://hanoicuisine.test/yeu-thich', en: 'https://hanoicuisine.test/en/yeu-thich' },
+            },
+            openGraph: { locale: 'en_GB' },
+        });
     });
 });

@@ -1,9 +1,10 @@
-// Restaurant detail page tests: facts, signature dishes, rating summary, reviews, metadata and notFound
-import { render, screen, within } from '@testing-library/react';
+// Restaurant detail page tests: facts, signature dishes, rating summary, reviews, metadata, notFound and English UI
+import { screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getRestaurant } from '@/lib/api/public';
 import type { RestaurantDetail } from '@/lib/api/types';
 import { phoThinDetail } from '@/test/fixtures';
+import { renderWithIntl } from '@/test/intl';
 import RestaurantPage, { generateMetadata } from '../page';
 import { loadViewer } from '../viewer';
 
@@ -11,10 +12,13 @@ vi.mock('@/lib/api/public', () => ({ getRestaurant: vi.fn() }));
 vi.mock('../viewer', () => ({ loadViewer: vi.fn() }));
 vi.mock('../actions', () => ({ revalidateRestaurant: vi.fn() }));
 vi.mock('next/navigation', () => ({
+    permanentRedirect: vi.fn(),
+    redirect: vi.fn(),
     notFound: vi.fn(() => {
         throw new Error('NEXT_NOT_FOUND');
     }),
     useRouter: vi.fn(() => ({ refresh: vi.fn() })),
+    usePathname: vi.fn(() => '/quan-an/pho-thin-lo-duc'),
 }));
 
 const detail: RestaurantDetail = {
@@ -31,8 +35,8 @@ const detail: RestaurantDetail = {
     ],
 };
 
-async function renderPage(slug = 'pho-thin-lo-duc') {
-    render(await RestaurantPage({ params: Promise.resolve({ slug }) }));
+async function renderPage(slug = 'pho-thin-lo-duc', locale: 'vi' | 'en' = 'vi') {
+    renderWithIntl(await RestaurantPage({ params: Promise.resolve({ locale, slug }) }), { locale });
 }
 
 function readJsonLd(): Record<string, unknown> {
@@ -59,6 +63,8 @@ describe('RestaurantPage', () => {
         expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Phở Thìn Lò Đúc');
         expect(screen.getByText('Quán nổi tiếng với món Phở bò.')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 1 })).not.toHaveAttribute('lang');
+        expect(screen.getByText('Quán nổi tiếng với món Phở bò.')).not.toHaveAttribute('lang');
 
         const info = within(screen.getByRole('complementary', { name: 'Thông tin quán' }));
         expect(info.getByText('13 Lò Đúc, Hai Bà Trưng')).toBeInTheDocument();
@@ -166,22 +172,31 @@ describe('RestaurantPage', () => {
     });
 
     it('builds the metadata from the restaurant', async () => {
-        await expect(generateMetadata({ params: Promise.resolve({ slug: 'pho-thin-lo-duc' }) })).resolves.toMatchObject(
-            {
-                title: 'Phở Thìn Lò Đúc',
-                description: 'Quán nổi tiếng với món Phở bò. 13 Lò Đúc, Hai Bà Trưng, Hà Nội.',
-                alternates: { canonical: 'https://hanoicuisine.test/quan-an/pho-thin-lo-duc' },
-                openGraph: {
-                    title: 'Phở Thìn Lò Đúc',
-                    url: 'https://hanoicuisine.test/quan-an/pho-thin-lo-duc',
-                    locale: 'vi_VN',
-                    type: 'website',
+        await expect(
+            generateMetadata({ params: Promise.resolve({ locale: 'vi', slug: 'pho-thin-lo-duc' }) }),
+        ).resolves.toMatchObject({
+            title: 'Phở Thìn Lò Đúc',
+            description: 'Quán nổi tiếng với món Phở bò. 13 Lò Đúc, Hai Bà Trưng, Hà Nội.',
+            alternates: {
+                canonical: 'https://hanoicuisine.test/quan-an/pho-thin-lo-duc',
+                languages: {
+                    vi: 'https://hanoicuisine.test/quan-an/pho-thin-lo-duc',
+                    en: 'https://hanoicuisine.test/en/quan-an/pho-thin-lo-duc',
+                    'x-default': 'https://hanoicuisine.test/quan-an/pho-thin-lo-duc',
                 },
             },
-        );
+            openGraph: {
+                title: 'Phở Thìn Lò Đúc',
+                url: 'https://hanoicuisine.test/quan-an/pho-thin-lo-duc',
+                locale: 'vi_VN',
+                type: 'website',
+            },
+        });
 
         vi.mocked(getRestaurant).mockResolvedValue(null);
-        await expect(generateMetadata({ params: Promise.resolve({ slug: 'khong-co' }) })).resolves.toEqual({
+        await expect(
+            generateMetadata({ params: Promise.resolve({ locale: 'vi', slug: 'khong-co' }) }),
+        ).resolves.toEqual({
             title: 'Không tìm thấy quán',
             robots: { index: false, follow: true },
         });
@@ -218,5 +233,90 @@ describe('RestaurantPage', () => {
         const reviews = within(screen.getByRole('region', { name: 'Đánh giá' }));
         expect(reviews.getByRole('region', { name: 'Đánh giá của bạn' })).toHaveTextContent('Rất ngon');
         expect(screen.queryByRole('link', { name: 'Đăng nhập' })).not.toBeInTheDocument();
+    });
+});
+
+describe('RestaurantPage in English', () => {
+    beforeEach(() => {
+        vi.mocked(getRestaurant).mockResolvedValue(detail);
+        vi.mocked(loadViewer).mockResolvedValue({ status: 'anonymous' });
+    });
+
+    it('renders the interface in English while keeping the restaurant data in Vietnamese', async () => {
+        await renderPage('pho-thin-lo-duc', 'en');
+
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Phở Thìn Lò Đúc');
+        expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('lang', 'vi');
+        expect(screen.getByText('Quán nổi tiếng với món Phở bò.')).toHaveAttribute('lang', 'vi');
+        expect(screen.getByRole('img', { name: 'Photo of Phở Thìn Lò Đúc' })).toBeInTheDocument();
+        const crumbs = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));
+        expect(crumbs.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/en');
+        expect(crumbs.getByRole('link', { name: 'Restaurants' })).toHaveAttribute('href', '/en/quan-an');
+
+        const info = within(screen.getByRole('complementary', { name: 'Restaurant details' }));
+        expect(info.getByText('Address')).toBeInTheDocument();
+        expect(info.getByText('Opening hours')).toBeInTheDocument();
+        expect(info.getByText('Phone')).toBeInTheDocument();
+        expect(info.getByRole('link', { name: '024 3821 2709' })).toHaveAttribute('href', 'tel:02438212709');
+        expect(info.getByText('50,000 VND – 80,000 VND per person')).toBeInTheDocument();
+        expect(
+            info.getByRole('link', { name: /^Directions\s?\(opens Google Maps in a new tab\)$/ }),
+        ).toBeInTheDocument();
+
+        const dishes = within(screen.getByRole('region', { name: 'Featured dishes' }));
+        expect(dishes.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+            '/en/mon-an/pho-bo',
+            '/en/mon-an/quay',
+        ]);
+        expect(dishes.getByText('Signature dish')).toBeInTheDocument();
+
+        expect(screen.getByRole('region', { name: 'Reviews' })).toBeInTheDocument();
+        expect(screen.getByText('2 reviews · average 4.5 / 5')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+            'href',
+            '/en/dang-nhap?next=%2Fen%2Fquan-an%2Fpho-thin-lo-duc',
+        );
+    });
+
+    it('shows the English empty review state', async () => {
+        vi.mocked(getRestaurant).mockResolvedValue({ ...detail, reviews: [], dishes: [] });
+
+        await renderPage('pho-thin-lo-duc', 'en');
+
+        expect(screen.getAllByText('No reviews yet')).toHaveLength(2);
+        expect(screen.getByText('No reviews for this restaurant yet.')).toBeInTheDocument();
+    });
+
+    it('embeds the English page URL and price in the JSON-LD', async () => {
+        await renderPage('pho-thin-lo-duc', 'en');
+
+        expect(readJsonLd()).toMatchObject({
+            url: 'https://hanoicuisine.test/en/quan-an/pho-thin-lo-duc',
+            priceRange: '50,000 VND – 80,000 VND',
+        });
+    });
+
+    it('builds English metadata with the English canonical and hreflang links', async () => {
+        vi.mocked(getRestaurant).mockResolvedValue({ ...detail, description: null });
+
+        await expect(
+            generateMetadata({ params: Promise.resolve({ locale: 'en', slug: 'pho-thin-lo-duc' }) }),
+        ).resolves.toMatchObject({
+            title: 'Phở Thìn Lò Đúc',
+            description: 'Phở Thìn Lò Đúc: 13 Lò Đúc, Hai Bà Trưng, Hanoi. Opening hours, prices and reviews.',
+            alternates: {
+                canonical: 'https://hanoicuisine.test/en/quan-an/pho-thin-lo-duc',
+                languages: {
+                    vi: 'https://hanoicuisine.test/quan-an/pho-thin-lo-duc',
+                    en: 'https://hanoicuisine.test/en/quan-an/pho-thin-lo-duc',
+                },
+            },
+            openGraph: { locale: 'en_GB', url: 'https://hanoicuisine.test/en/quan-an/pho-thin-lo-duc' },
+        });
+
+        vi.mocked(getRestaurant).mockResolvedValue(null);
+        await expect(
+            generateMetadata({ params: Promise.resolve({ locale: 'en', slug: 'khong-co' }) }),
+        ).resolves.toEqual({ title: 'Restaurant not found', robots: { index: false, follow: true } });
     });
 });

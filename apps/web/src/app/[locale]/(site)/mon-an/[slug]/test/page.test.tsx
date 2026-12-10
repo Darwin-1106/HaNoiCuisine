@@ -1,9 +1,10 @@
-// Dish detail page tests: content, seasons, tags, restaurants and recipes links, metadata and notFound
-import { render, screen, within } from '@testing-library/react';
+// Dish detail page tests: content, seasons, tags, restaurants and recipes links, metadata, notFound and English UI
+import { screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { notFound } from 'next/navigation';
 import { getDish } from '@/lib/api/public';
 import { phoBoDetail } from '@/test/fixtures';
+import { renderWithIntl } from '@/test/intl';
 import DishDetailPage, { generateMetadata } from '../page';
 
 vi.mock('@/lib/api/public', () => ({ getDish: vi.fn() }));
@@ -11,10 +12,12 @@ vi.mock('next/navigation', () => ({
     notFound: vi.fn(() => {
         throw new Error('NEXT_NOT_FOUND');
     }),
+    redirect: vi.fn(),
+    permanentRedirect: vi.fn(),
 }));
 
-async function renderPage(slug: string) {
-    render(await DishDetailPage({ params: Promise.resolve({ slug }) }));
+async function renderPage(slug: string, locale: 'vi' | 'en' = 'vi') {
+    renderWithIntl(await DishDetailPage({ params: Promise.resolve({ locale, slug }) }), { locale });
 }
 
 beforeEach(() => {
@@ -98,16 +101,103 @@ describe('DishDetailPage', () => {
     });
 
     it('builds metadata from the dish and for a missing dish', async () => {
-        await expect(generateMetadata({ params: Promise.resolve({ slug: 'pho-bo' }) })).resolves.toMatchObject({
+        await expect(
+            generateMetadata({ params: Promise.resolve({ locale: 'vi', slug: 'pho-bo' }) }),
+        ).resolves.toMatchObject({
             title: 'Phở bò',
             description: 'Nước dùng xương bò hầm lâu, bánh phở mềm.',
-            alternates: { canonical: 'https://hanoicuisine.test/mon-an/pho-bo' },
+            alternates: {
+                canonical: 'https://hanoicuisine.test/mon-an/pho-bo',
+                languages: {
+                    vi: 'https://hanoicuisine.test/mon-an/pho-bo',
+                    en: 'https://hanoicuisine.test/en/mon-an/pho-bo',
+                    'x-default': 'https://hanoicuisine.test/mon-an/pho-bo',
+                },
+            },
+            openGraph: { locale: 'vi_VN' },
         });
 
         vi.mocked(getDish).mockResolvedValue(null);
-        await expect(generateMetadata({ params: Promise.resolve({ slug: 'khong-co' }) })).resolves.toEqual({
+        await expect(
+            generateMetadata({ params: Promise.resolve({ locale: 'vi', slug: 'khong-co' }) }),
+        ).resolves.toEqual({
             title: 'Không tìm thấy món ăn',
             robots: { index: false, follow: true },
         });
+    });
+    it('builds English metadata with the English fallback description', async () => {
+        vi.mocked(getDish).mockResolvedValue({ ...phoBoDetail, description: null });
+
+        await expect(
+            generateMetadata({ params: Promise.resolve({ locale: 'en', slug: 'pho-bo' }) }),
+        ).resolves.toMatchObject({
+            title: 'Phở bò',
+            description: 'Phở bò: where to eat it, its best season and how to cook it.',
+            alternates: { canonical: 'https://hanoicuisine.test/en/mon-an/pho-bo' },
+            openGraph: { locale: 'en_GB' },
+        });
+
+        vi.mocked(getDish).mockResolvedValue(null);
+        await expect(
+            generateMetadata({ params: Promise.resolve({ locale: 'en', slug: 'khong-co' }) }),
+        ).resolves.toEqual({ title: 'Dish not found', robots: { index: false, follow: true } });
+    });
+
+    it('uses the Vietnamese fallback description when the dish has none', async () => {
+        vi.mocked(getDish).mockResolvedValue({ ...phoBoDetail, description: null });
+
+        await expect(
+            generateMetadata({ params: Promise.resolve({ locale: 'vi', slug: 'pho-bo' }) }),
+        ).resolves.toMatchObject({ description: 'Phở bò: quán bán, mùa ngon nhất và công thức nấu.' });
+    });
+
+    it('renders the English page with English labels, formats and /en links', async () => {
+        vi.mocked(getDish).mockResolvedValue({
+            ...phoBoDetail,
+            originStory: 'Phở ra đời đầu thế kỷ 20 ở Nam Định và Hà Nội.',
+            tags: [{ tag: { name: 'Món nước', slug: 'mon-nuoc' } }],
+        });
+
+        await renderPage('pho-bo', 'en');
+
+        expect(screen.getByRole('heading', { level: 1, name: 'Phở bò' })).toBeInTheDocument();
+        const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
+        expect(breadcrumb).toHaveTextContent('Home/Dishes/Phở bò');
+        expect(within(breadcrumb).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/en');
+        expect(within(breadcrumb).getByRole('link', { name: 'Dishes' })).toHaveAttribute('href', '/en/mon-an');
+
+        const seasons = screen.getByRole('list', { name: 'Best seasons' });
+        expect(within(seasons).getByRole('link', { name: 'Winter · October – February' })).toHaveAttribute(
+            'href',
+            '/en/mon-theo-mua?mua=dong',
+        );
+        expect(within(screen.getByRole('list', { name: 'Tags' })).getByText('Món nước')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: 'The story behind the dish' })).toBeInTheDocument();
+
+        const restaurants = screen.getByRole('region', { name: 'Restaurants serving this dish' });
+        const restaurant = within(restaurants).getByRole('link', { name: /Phở Thìn Lò Đúc/ });
+        expect(restaurant).toHaveAttribute('href', '/en/quan-an/pho-thin-lo-duc');
+        expect(restaurant).toHaveTextContent('50,000 VND – 80,000 VND');
+        expect(restaurant).toHaveTextContent('Signature dish');
+        expect(within(restaurants).getByRole('link', { name: 'Find in the restaurant list' })).toHaveAttribute(
+            'href',
+            '/en/quan-an?dish=pho-bo',
+        );
+
+        const recipes = screen.getByRole('region', { name: 'Recipes' });
+        const recipe = within(recipes).getByRole('link', { name: /Cách nấu phở bò Hà Nội/ });
+        expect(recipe).toHaveAttribute('href', '/en/cong-thuc/cach-nau-pho-bo');
+        expect(recipe).toHaveTextContent('4 hr');
+        expect(recipe).toHaveTextContent('Hard');
+        expect(recipe).toHaveTextContent('Serves 4');
+    });
+
+    it('shows the English message for a dish without restaurants', async () => {
+        vi.mocked(getDish).mockResolvedValue({ ...phoBoDetail, restaurants: [], recipes: [] });
+
+        await renderPage('pho-bo', 'en');
+
+        expect(screen.getByText('No restaurants in the list serve this dish yet.')).toBeInTheDocument();
+        expect(screen.queryByRole('region', { name: 'Recipes' })).not.toBeInTheDocument();
     });
 });

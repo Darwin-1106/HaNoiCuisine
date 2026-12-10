@@ -1,4 +1,4 @@
-// Navigation helper tests: active section matching and the sign-in link that carries the current page
+// Navigation helper tests: active section matching and the sign-in link that carries the current localized page
 import { describe, expect, it } from 'vitest';
 import { isActive, signInHref } from '../nav-items';
 
@@ -17,12 +17,16 @@ describe('isActive', () => {
 
 describe('signInHref', () => {
     it('adds the encoded current path as next', () => {
-        expect(signInHref('/quan-an/pho-thin')).toBe('/dang-nhap?next=%2Fquan-an%2Fpho-thin');
+        expect(signInHref('/quan-an/pho-thin', 'vi')).toBe('/dang-nhap?next=%2Fquan-an%2Fpho-thin');
     });
 
-    it('drops next on home and on the auth pages', () => {
-        expect(signInHref('/')).toBe('/dang-nhap');
-        expect(signInHref('/dang-nhap')).toBe('/dang-nhap');
-        expect(signInHref('/dang-ky')).toBe('/dang-nhap');
+    it('keeps the English prefix in next so the reader returns to the English page', () => {
+        expect(signInHref('/quan-an/pho-thin', 'en')).toBe('/dang-nhap?next=%2Fen%2Fquan-an%2Fpho-thin');
+    });
+
+    it.each(['vi', 'en'] as const)('drops next on home and on the auth pages in %s', (locale) => {
+        expect(signInHref('/', locale)).toBe('/dang-nhap');
+        expect(signInHref('/dang-nhap', locale)).toBe('/dang-nhap');
+        expect(signInHref('/dang-ky', locale)).toBe('/dang-nhap');
     });
 });

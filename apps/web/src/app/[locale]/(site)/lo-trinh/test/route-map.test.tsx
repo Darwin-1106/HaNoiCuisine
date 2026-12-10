@@ -1,7 +1,8 @@
-// Leaflet route map tests: labelled region, numbered keyboard-focusable markers, popups and escaped attribution
-import { render, screen, waitFor } from '@testing-library/react';
+// Leaflet route map tests: labelled region, numbered keyboard-focusable markers, popups, escaped attribution and English labels
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { renderWithIntl } from '@/test/intl';
 import type { MapPoint } from '../_lib/itinerary';
 import RouteMap, { escapeHtml } from '../_components/route-map';
 
@@ -24,8 +25,8 @@ const points: MapPoint[] = [
 
 const TILE_URL = 'https://tiles.example.test/{z}/{x}/{y}.png';
 
-function renderMap(mapPoints = points, attribution = '© Bản đồ') {
-    return render(<RouteMap points={mapPoints} tileUrl={TILE_URL} attribution={attribution} />);
+function renderMap(mapPoints = points, attribution = '© Bản đồ', locale: 'vi' | 'en' = 'vi') {
+    return renderWithIntl(<RouteMap points={mapPoints} tileUrl={TILE_URL} attribution={attribution} />, { locale });
 }
 
 describe('escapeHtml', () => {
@@ -97,5 +98,18 @@ describe('RouteMap', () => {
 
         expect(await screen.findByRole('button', { name: 'Điểm 1: Phở Thìn Lò Đúc' })).toBeInTheDocument();
         expect(container.querySelector('.lo-trinh-route')).toBeNull();
+    });
+
+    it('labels the region and markers in English', async () => {
+        const user = userEvent.setup();
+        renderMap(points, '© Map', 'en');
+
+        expect(await screen.findByRole('region', { name: 'Map of the stops' })).toBeInTheDocument();
+        const marker = await screen.findByRole('button', { name: 'Stop 1: Phở Thìn Lò Đúc' });
+        expect(marker).toHaveAttribute('title', 'Stop 1: Phở Thìn Lò Đúc');
+        expect(screen.getByRole('button', { name: 'Stop 3: Cà phê Giảng' })).toBeInTheDocument();
+
+        await user.click(marker);
+        await waitFor(() => expect(screen.getByText('13 Lò Đúc, Hai Bà Trưng')).toBeInTheDocument());
     });
 });

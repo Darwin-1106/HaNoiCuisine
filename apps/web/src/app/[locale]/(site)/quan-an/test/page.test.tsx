@@ -1,9 +1,10 @@
-// Restaurant list page tests: API arguments from the URL, filter form, cards, empty state and pagination
-import { render, screen, within } from '@testing-library/react';
+// Restaurant list page tests: API arguments from the URL, filter form, cards, empty state, pagination and English UI
+import { screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDish, listDishes, listDistricts, listRestaurants } from '@/lib/api/public';
 import type { RestaurantListItem } from '@/lib/api/types';
 import { bunCha, page, phoBo, phoBoDetail, phoThin } from '@/test/fixtures';
+import { renderWithIntl } from '@/test/intl';
 import RestaurantsPage from '../page';
 
 vi.mock('@/lib/api/public', () => ({
@@ -29,8 +30,12 @@ const chaCa: RestaurantListItem = {
     dishes: [],
 };
 
-async function renderPage(searchParams: Record<string, string | string[]> = {}) {
-    render(await RestaurantsPage({ searchParams: Promise.resolve(searchParams) }));
+async function renderPage(searchParams: Record<string, string | string[]> = {}, locale: 'vi' | 'en' = 'vi') {
+    const page = await RestaurantsPage({
+        params: Promise.resolve({ locale }),
+        searchParams: Promise.resolve(searchParams),
+    });
+    renderWithIntl(page, { locale });
 }
 
 describe('RestaurantsPage', () => {
@@ -203,5 +208,86 @@ describe('RestaurantsPage', () => {
         expect(screen.getAllByRole('article')).toHaveLength(2);
         expect(within(screen.getByRole('combobox', { name: 'Quận' })).getAllByRole('option')).toHaveLength(1);
         expect(screen.getByRole('link', { name: 'Bỏ lọc hoan-kiem' })).toHaveAttribute('href', '/quan-an');
+    });
+
+    it('renders the English page with English labels, prices and /en links', async () => {
+        vi.mocked(listRestaurants).mockResolvedValue(page([phoThin, chaCa], { total: 30, page: 2 }));
+
+        await renderPage({ q: 'phở', district: 'hai-ba-trung', maxPrice: '100000', page: '2' }, 'en');
+
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Where to eat in Hanoi');
+        expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent('Home/Restaurants');
+        expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/en');
+        expect(screen.getByText('30 restaurants')).toBeInTheDocument();
+        expect(screen.getByText('match your filters')).toBeInTheDocument();
+
+        const form = screen.getByRole('search', { name: 'Search and filter restaurants' });
+        expect(form).toHaveAttribute('action', '/en/quan-an');
+        expect(screen.getByRole('searchbox', { name: 'Search restaurants' })).toHaveAttribute(
+            'placeholder',
+            'Search by name or address...',
+        );
+        const price = within(screen.getByRole('combobox', { name: 'Price' }));
+        expect(price.getAllByRole('option').map((option) => option.textContent)).toEqual([
+            'Any price',
+            'Up to 50,000 VND',
+            'Up to 100,000 VND',
+            'Up to 200,000 VND',
+        ]);
+        expect(screen.getByRole('button', { name: 'Search' })).toHaveAttribute('type', 'submit');
+        expect(screen.getByRole('button', { name: 'Filter' })).toHaveAttribute('type', 'submit');
+
+        const active = within(screen.getByRole('list', { name: 'Active filters' }));
+        expect(active.getByRole('link', { name: 'Remove filter “phở”' })).toHaveAttribute(
+            'href',
+            '/en/quan-an?district=hai-ba-trung&maxPrice=100000',
+        );
+        expect(active.getByRole('link', { name: 'Remove filter Up to 100,000 VND' })).toBeInTheDocument();
+        expect(active.getByRole('link', { name: 'Clear filters' })).toHaveAttribute('href', '/en/quan-an');
+
+        const [first, second] = screen.getAllByRole('article');
+        expect(within(first).getByRole('link', { name: 'Phở Thìn Lò Đúc' })).toHaveAttribute(
+            'href',
+            '/en/quan-an/pho-thin-lo-duc',
+        );
+        expect(within(first).getByRole('img', { name: 'Photo of Phở Thìn Lò Đúc' })).toBeInTheDocument();
+        expect(within(first).getByText('50,000 VND – 80,000 VND')).toBeInTheDocument();
+        expect(within(first).getByText('Featured dish:')).toHaveClass('sr-only');
+        expect(within(second).getByText('No price yet')).toBeInTheDocument();
+
+        const pagination = within(screen.getByRole('navigation', { name: 'Pagination' }));
+        expect(pagination.getByRole('link', { name: 'Next' })).toHaveAttribute(
+            'href',
+            '/en/quan-an?q=ph%E1%BB%9F&district=hai-ba-trung&maxPrice=100000&page=3',
+        );
+    });
+
+    it('shows the English empty states', async () => {
+        vi.mocked(listRestaurants).mockResolvedValue(page<RestaurantListItem>([]));
+        await renderPage({}, 'en');
+
+        expect(screen.getByText('No matching restaurants found')).toBeInTheDocument();
+        expect(screen.getByText('No restaurants have been featured yet.')).toBeInTheDocument();
+        expect(screen.getByText('0 restaurants')).toBeInTheDocument();
+    });
+
+    it('shows the English link back to the first page when the page is past the end', async () => {
+        vi.mocked(listRestaurants).mockResolvedValue(page<RestaurantListItem>([], { total: 1, page: 4 }));
+        await renderPage({ dish: 'pho-bo', page: '4' }, 'en');
+
+        expect(screen.getByText('No more restaurants on this page')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Back to the first page' })).toHaveAttribute(
+            'href',
+            '/en/quan-an?dish=pho-bo',
+        );
+        expect(screen.getByText('1 restaurant')).toBeInTheDocument();
+    });
+
+    it('agrees the English filter note with a single matching restaurant', async () => {
+        vi.mocked(listRestaurants).mockResolvedValue(page([phoThin]));
+        await renderPage({ district: 'hoan-kiem' }, 'en');
+
+        expect(screen.getByText('1 restaurant')).toBeInTheDocument();
+        expect(screen.getByText('matches your filters')).toBeInTheDocument();
     });
 });

@@ -1,9 +1,10 @@
-// Cẩm nang list page tests: featured article, search and paging params, empty states and links
-import { render, screen, within } from '@testing-library/react';
+// Cẩm nang list page tests: featured article, search and paging params, empty states, links and English UI
+import { screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { listArticles } from '@/lib/api/public';
 import type { ArticleSummary } from '@/lib/api/types';
 import { autumnArticle, page } from '@/test/fixtures';
+import { renderWithIntl } from '@/test/intl';
 import ArticlesPage, { generateMetadata } from '../page';
 
 vi.mock('@/lib/api/public', () => ({ listArticles: vi.fn() }));
@@ -32,8 +33,16 @@ const breakfast: ArticleSummary = {
     author: { name: 'Lan' },
 };
 
-async function renderPage(searchParams: Record<string, string | string[]> = {}) {
-    render(await ArticlesPage({ searchParams: Promise.resolve(searchParams) }));
+async function renderPage(searchParams: Record<string, string | string[]> = {}, locale: 'vi' | 'en' = 'vi') {
+    const page = await ArticlesPage({
+        params: Promise.resolve({ locale }),
+        searchParams: Promise.resolve(searchParams),
+    });
+    renderWithIntl(page, { locale });
+}
+
+function metadataFor(searchParams: Record<string, string> = {}, locale: 'vi' | 'en' = 'vi') {
+    return generateMetadata({ params: Promise.resolve({ locale }), searchParams: Promise.resolve(searchParams) });
 }
 
 beforeEach(() => {
@@ -80,6 +89,7 @@ describe('ArticlesPage', () => {
         expect(screen.queryByRole('link', { name: /Đọc bài viết/ })).not.toBeInTheDocument();
         expect(screen.getByRole('status')).toHaveTextContent('14 bài viết cho “phố cổ”');
         expect(screen.getByRole('searchbox', { name: 'Tìm bài viết' })).toHaveValue('phố cổ');
+        expect(screen.getByRole('search')).toHaveAttribute('action', '/cam-nang');
         expect(screen.getByRole('link', { name: 'Xoá tìm kiếm' })).toHaveAttribute('href', '/cam-nang');
         expect(screen.getByRole('link', { name: '1' })).toHaveAttribute('href', '/cam-nang?q=ph%E1%BB%91+c%E1%BB%95');
         expect(screen.getByRole('link', { name: '2' })).toHaveAttribute('aria-current', 'page');
@@ -145,14 +155,72 @@ describe('ArticlesPage', () => {
     });
 
     it('describes the page and keeps filtered pages out of the index', async () => {
-        const plain = await generateMetadata({ searchParams: Promise.resolve({}) });
+        const plain = await metadataFor();
         expect(plain.title).toBe('Cẩm nang');
         expect(plain.description).toBeTruthy();
         expect(plain.robots).toBeUndefined();
         expect(plain.alternates?.canonical).toBe('https://hanoicuisine.test/cam-nang');
         expect(plain.openGraph).toMatchObject({ title: 'Cẩm nang', locale: 'vi_VN', type: 'website' });
 
-        const filtered = await generateMetadata({ searchParams: Promise.resolve({ q: 'phở' }) });
+        const filtered = await metadataFor({ q: 'phở' });
         expect(filtered.robots).toEqual({ index: false, follow: true });
+    });
+});
+
+describe('ArticlesPage in English', () => {
+    beforeEach(() => {
+        vi.mocked(listArticles).mockResolvedValue(page([autumn, tips, breakfast]));
+    });
+
+    it('renders the English interface and keeps /en on every internal link', async () => {
+        await renderPage({}, 'en');
+
+        expect(screen.getByRole('heading', { level: 1, name: 'Read before you eat' })).toBeInTheDocument();
+        const featured = screen.getByRole('article', { name: autumn.title });
+        expect(within(featured).getByText(/Featured/)).toHaveTextContent('Featured · 20/10/2026 · Admin');
+        expect(within(featured).getByRole('link', { name: `Read article: ${autumn.title}` })).toHaveAttribute(
+            'href',
+            '/en/cam-nang/mua-thu-ha-noi-an-gi',
+        );
+        expect(screen.getByRole('link', { name: tips.title })).toHaveAttribute('href', '/en/cam-nang/meo-di-an-pho-co');
+        expect(screen.getByRole('searchbox', { name: 'Search articles' })).toHaveAttribute(
+            'placeholder',
+            'Search articles...',
+        );
+        expect(screen.getByRole('search')).toHaveAttribute('action', '/en/cam-nang');
+        expect(screen.getByRole('button', { name: 'Search' })).toBeInTheDocument();
+    });
+
+    it('counts results with English plurals and links back to the English list', async () => {
+        vi.mocked(listArticles).mockResolvedValue(page([tips], { total: 1 }));
+        await renderPage({ q: 'phố cổ' }, 'en');
+
+        expect(screen.getByRole('status')).toHaveTextContent('1 article for “phố cổ”');
+        expect(screen.getByRole('link', { name: 'Clear search' })).toHaveAttribute('href', '/en/cam-nang');
+        expect(screen.getByRole('heading', { level: 2, name: 'Search results' })).toBeInTheDocument();
+    });
+
+    it('shows English empty states', async () => {
+        vi.mocked(listArticles).mockResolvedValue(page([]));
+        await renderPage({ q: 'bún' }, 'en');
+        expect(screen.getByText('No matching articles found')).toBeInTheDocument();
+
+        vi.mocked(listArticles).mockResolvedValue(page([], { total: 3, page: 9 }));
+        await renderPage({ page: '9' }, 'en');
+        expect(screen.getByText('No articles on this page')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Back to the first page' })).toHaveAttribute('href', '/en/cam-nang');
+    });
+
+    it('builds English metadata with an /en canonical and hreflang alternates', async () => {
+        const metadata = await metadataFor({}, 'en');
+
+        expect(metadata.title).toBe('Guides');
+        expect(metadata.alternates?.canonical).toBe('https://hanoicuisine.test/en/cam-nang');
+        expect(metadata.alternates?.languages).toEqual({
+            vi: 'https://hanoicuisine.test/cam-nang',
+            en: 'https://hanoicuisine.test/en/cam-nang',
+            'x-default': 'https://hanoicuisine.test/cam-nang',
+        });
+        expect(metadata.openGraph).toMatchObject({ locale: 'en_GB', alternateLocale: ['vi_VN'] });
     });
 });

@@ -1,10 +1,11 @@
-// Itinerary list page tests: featured itinerary with its stops, other cards, paging params, invalid params and empty states
-import { render, screen, within } from '@testing-library/react';
+// Itinerary list page tests: featured itinerary with its stops, other cards, paging params, empty states, metadata and English UI
+import { screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getItinerary, listItineraries } from '@/lib/api/public';
 import type { ItinerarySummary } from '@/lib/api/types';
 import { oneDay, page } from '@/test/fixtures';
-import ItinerariesPage from '../page';
+import { renderWithIntl } from '@/test/intl';
+import ItinerariesPage, { generateMetadata } from '../page';
 
 vi.mock('@/lib/api/public', () => ({ listItineraries: vi.fn(), getItinerary: vi.fn() }));
 
@@ -22,9 +23,17 @@ const oldQuarter: ItinerarySummary = {
     stopCount: 5,
 };
 
-async function renderPage(searchParams: Record<string, string | string[]> = {}) {
-    render(await ItinerariesPage({ searchParams: Promise.resolve(searchParams) }));
+async function renderPage(searchParams: Record<string, string | string[]> = {}, locale: 'vi' | 'en' = 'vi') {
+    const page = await ItinerariesPage({
+        params: Promise.resolve({ locale }),
+        searchParams: Promise.resolve(searchParams),
+    });
+    renderWithIntl(page, { locale });
 }
+
+beforeEach(() => {
+    vi.stubEnv('SITE_URL', 'https://hanoicuisine.test');
+});
 
 describe('ItinerariesPage', () => {
     beforeEach(() => {
@@ -118,5 +127,72 @@ describe('ItinerariesPage', () => {
 
         expect(screen.getByText('Trang này không có lộ trình')).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Về trang đầu' })).toHaveAttribute('href', '/lo-trinh');
+    });
+
+    it('describes the page in Vietnamese with a canonical url', async () => {
+        const metadata = await generateMetadata({ params: Promise.resolve({ locale: 'vi' }) });
+
+        expect(metadata.title).toBe('Lộ trình ăn uống');
+        expect(metadata.alternates?.canonical).toBe('https://hanoicuisine.test/lo-trinh');
+        expect(metadata.openGraph).toMatchObject({ locale: 'vi_VN' });
+    });
+});
+
+describe('ItinerariesPage in English', () => {
+    beforeEach(() => {
+        vi.mocked(listItineraries).mockResolvedValue(page([oneDaySummary, oldQuarter]));
+        vi.mocked(getItinerary).mockResolvedValue(oneDay);
+    });
+
+    it('renders the English interface and keeps /en on itinerary links', async () => {
+        await renderPage({}, 'en');
+
+        expect(screen.getByRole('heading', { level: 1, name: 'Food itineraries' })).toBeInTheDocument();
+        const featured = within(screen.getByRole('region', { name: oneDay.title }));
+        expect(featured.getByText('Featured itinerary')).toBeInTheDocument();
+        expect(featured.getByText('2 stops')).toBeInTheDocument();
+        expect(featured.getByRole('link', { name: 'View itinerary' })).toHaveAttribute(
+            'href',
+            '/en/lo-trinh/1-ngay-an-gi-o-ha-noi',
+        );
+        const stops = within(featured.getByRole('list', { name: 'Stops' })).getAllByRole('listitem');
+        expect(stops[0]).toHaveTextContent('Morning · 7:00');
+        expect(stops[1]).toHaveTextContent('Noon');
+
+        const others = within(screen.getByRole('region', { name: 'More itineraries' }));
+        expect(others.getByRole('link', { name: 'Ăn vặt phố cổ' })).toHaveAttribute(
+            'href',
+            '/en/lo-trinh/an-vat-pho-co',
+        );
+        expect(others.getByText('5 stops')).toBeInTheDocument();
+    });
+
+    it('uses the singular for one stop and English empty states', async () => {
+        vi.mocked(listItineraries).mockResolvedValue(page([{ ...oldQuarter, stopCount: 1 }], { page: 2, total: 13 }));
+        await renderPage({ page: '2' }, 'en');
+        expect(screen.getByText('1 stop')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: 'All itineraries' })).toBeInTheDocument();
+        expect(screen.getByRole('navigation', { name: 'Pagination' })).toBeInTheDocument();
+
+        vi.mocked(listItineraries).mockResolvedValue(page([]));
+        await renderPage({}, 'en');
+        expect(screen.getByText('No itineraries yet')).toBeInTheDocument();
+
+        vi.mocked(listItineraries).mockResolvedValue(page([], { page: 5, total: 2 }));
+        await renderPage({ page: '5' }, 'en');
+        expect(screen.getByRole('link', { name: 'Back to the first page' })).toHaveAttribute('href', '/en/lo-trinh');
+    });
+
+    it('builds English metadata with an /en canonical and hreflang alternates', async () => {
+        const metadata = await generateMetadata({ params: Promise.resolve({ locale: 'en' }) });
+
+        expect(metadata.title).toBe('Food itineraries');
+        expect(metadata.alternates?.canonical).toBe('https://hanoicuisine.test/en/lo-trinh');
+        expect(metadata.alternates?.languages).toEqual({
+            vi: 'https://hanoicuisine.test/lo-trinh',
+            en: 'https://hanoicuisine.test/en/lo-trinh',
+            'x-default': 'https://hanoicuisine.test/lo-trinh',
+        });
+        expect(metadata.openGraph).toMatchObject({ locale: 'en_GB' });
     });
 });

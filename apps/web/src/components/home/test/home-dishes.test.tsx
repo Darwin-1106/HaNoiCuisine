@@ -1,9 +1,10 @@
-// Home dish showcase tests: picker radios and keys, table clicks, paging, spin toggle and the detail dialog
-import { render, screen, within } from '@testing-library/react';
+// Home dish showcase tests: picker radios and keys, table clicks, paging, spin toggle, the detail dialog and English UI
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { DishSummary } from '@/lib/api/types';
 import { bunCha, phoBo } from '@/test/fixtures';
+import { renderWithIntl } from '@/test/intl';
 import { HomeDishes } from '../home-dishes';
 import { toHomeDish, type HomeDish } from '../home-data';
 
@@ -24,9 +25,9 @@ const dishes: HomeDish[] = [
     extra(5, 'Cốm làng Vòng', 'com-lang-vong'),
 ].map(toHomeDish);
 
-function renderShowcase(initialIndex = 0, list = dishes) {
+function renderShowcase(initialIndex = 0, list = dishes, locale: 'vi' | 'en' = 'vi') {
     const user = userEvent.setup();
-    render(<HomeDishes dishes={list} initialIndex={initialIndex} />);
+    renderWithIntl(<HomeDishes dishes={list} initialIndex={initialIndex} />, { locale });
     return { user };
 }
 
@@ -222,5 +223,66 @@ describe('HomeDishes', () => {
 
         expect(screen.getByRole('region', { name: 'Bánh cuốn' })).toBeInTheDocument();
         expect(screen.getByRole('region', { name: 'Bàn xoay món ăn' })).toBeInTheDocument();
+    });
+
+    describe('in English', () => {
+        it('translates the table, eyebrow, picker and paging while keeping dish names', async () => {
+            const { user } = renderShowcase(1, dishes, 'en');
+
+            expect(
+                screen.getByRole('heading', { level: 1, name: 'HàNội Cuisine: Hanoi food by season' }),
+            ).toBeInTheDocument();
+            expect(screen.getByRole('region', { name: 'Rotating dish table' })).toBeInTheDocument();
+            expect(screen.getByText(/Choose from the table\./)).toHaveTextContent(
+                'Choose from the table.Discover a dish.',
+            );
+            expect(screen.getByText(/Flavours from/)).toHaveTextContent('Flavours fromthe Old Quarter.');
+            expect(screen.getByText('Seasonal dish · Summer')).toBeInTheDocument();
+            expect(screen.getByRole('radiogroup', { name: 'What would you like to eat today?' })).toBeInTheDocument();
+            expect(radio('Bún chả')).toHaveAttribute('aria-checked', 'true');
+            expect(screen.getByText('Page 01 / 02')).toBeInTheDocument();
+
+            await user.click(screen.getByRole('button', { name: 'Next dishes' }));
+            expect(screen.getByText('Page 02 / 02')).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Previous dishes' })).toBeInTheDocument();
+
+            await user.click(screen.getByRole('button', { name: 'Stop spinning the table' }));
+            expect(screen.getByRole('button', { name: 'Resume spinning the table' })).toBeInTheDocument();
+        });
+
+        it('uses the plain English eyebrow for a dish without a season', () => {
+            renderShowcase(2, dishes, 'en');
+
+            expect(screen.getByText('Hanoi dish')).toBeInTheDocument();
+        });
+
+        it('opens an English dialog with English months and /en links', async () => {
+            const { user } = renderShowcase(0, dishes, 'en');
+
+            await user.click(screen.getByRole('button', { name: 'View details of Phở bò' }));
+
+            const dialog = screen.getByRole('dialog', { name: 'Phở bò' });
+            expect(within(dialog).getByText('Best in')).toBeInTheDocument();
+            expect(within(dialog).getByText('Winter')).toBeInTheDocument();
+            expect(within(dialog).getByText('October – February')).toBeInTheDocument();
+            expect(within(dialog).getByRole('link', { name: 'View dish page' })).toHaveAttribute(
+                'href',
+                '/en/mon-an/pho-bo',
+            );
+            expect(within(dialog).getByRole('link', { name: 'Find restaurants serving it' })).toHaveAttribute(
+                'href',
+                '/en/quan-an?dish=pho-bo',
+            );
+            expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveFocus();
+        });
+
+        it('falls back to the whole season when a dish has no best months', async () => {
+            const noMonths = { ...toHomeDish(phoBo), seasons: [{ bestMonths: null, season: phoBo.seasons[0].season }] };
+            const { user } = renderShowcase(0, [noMonths], 'en');
+
+            await user.click(screen.getByRole('button', { name: 'View details of Phở bò' }));
+
+            expect(within(screen.getByRole('dialog')).getByText('All season')).toBeInTheDocument();
+        });
     });
 });

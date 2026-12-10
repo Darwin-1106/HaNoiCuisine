@@ -1,4 +1,4 @@
-// Revalidate action tests: only signed-in readers with a valid slug can drop the cached restaurant page
+// Revalidate action tests: only signed-in readers with a valid slug can drop the cached restaurant page in each locale
 import { revalidatePath } from 'next/cache';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readCurrentUser } from '@/components/layout/current-user';
@@ -13,10 +13,13 @@ describe('revalidateRestaurant', () => {
         vi.mocked(readCurrentUser).mockResolvedValue({ id: 5, name: 'Toàn' } as unknown as PublicUser);
     });
 
-    it('revalidates the restaurant path for a signed-in reader', async () => {
+    it('revalidates the restaurant route of every locale for a signed-in reader', async () => {
         await revalidateRestaurant('pho-thin-lo-duc');
 
-        expect(revalidatePath).toHaveBeenCalledWith('/quan-an/pho-thin-lo-duc');
+        expect(vi.mocked(revalidatePath).mock.calls).toEqual([
+            ['/vi/quan-an/pho-thin-lo-duc'],
+            ['/en/quan-an/pho-thin-lo-duc'],
+        ]);
     });
 
     it('does nothing for anonymous callers', async () => {

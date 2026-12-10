@@ -1,9 +1,10 @@
-// Seasonal dishes page tests: default season from the Hà Nội date, ?mua switching, cards, note and empty state
-import { render, screen, within } from '@testing-library/react';
+// Seasonal dishes page tests: default season from the Hà Nội date, ?mua switching, cards, note, empty states and English UI
+import { screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getSeason, listSeasons } from '@/lib/api/public';
 import { seasons, winter } from '@/test/fixtures';
-import SeasonPage from '../page';
+import { renderWithIntl } from '@/test/intl';
+import SeasonPage, { generateMetadata } from '../page';
 
 vi.mock('@/lib/api/public', () => ({ listSeasons: vi.fn(), getSeason: vi.fn() }));
 
@@ -13,8 +14,9 @@ const spring = {
     dishes: [{ bestMonths: '2-4', dish: { name: 'Bánh cuốn', slug: 'banh-cuon', description: null, image: null } }],
 };
 
-async function renderPage(searchParams: Record<string, string | string[]> = {}) {
-    render(await SeasonPage({ searchParams: Promise.resolve(searchParams) }));
+async function renderPage(searchParams: Record<string, string | string[]> = {}, locale: 'vi' | 'en' = 'vi') {
+    const ui = await SeasonPage({ params: Promise.resolve({ locale }), searchParams: Promise.resolve(searchParams) });
+    renderWithIntl(ui, { locale });
 }
 
 describe('SeasonPage', () => {
@@ -105,5 +107,81 @@ describe('SeasonPage', () => {
         expect(getSeason).not.toHaveBeenCalled();
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Món theo mùa');
         expect(screen.getByText('Chưa có mùa nào')).toBeInTheDocument();
+    });
+    it('renders the English page with English season names, counts, months and /en links', async () => {
+        await renderPage({}, 'en');
+
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+            'Winter in Hanoi: what to eat to stay warm?',
+        );
+        expect(screen.getByText('Seasonal dishes')).toBeInTheDocument();
+        const nav = screen.getByRole('navigation', { name: 'Choose a season' });
+        expect(within(nav).getByRole('link', { name: 'Winter' })).toHaveAttribute('aria-current', 'page');
+        expect(within(nav).getByRole('link', { name: 'Spring' })).toHaveAttribute('href', '/en/mon-theo-mua?mua=xuan');
+        expect(screen.getByRole('link', { name: 'Phở bò' })).toHaveAttribute('href', '/en/mon-an/pho-bo');
+        expect(screen.getByRole('link', { name: 'See restaurants serving Chả cá' })).toHaveAttribute(
+            'href',
+            '/en/quan-an?dish=cha-ca',
+        );
+        expect(screen.getAllByText('October – February')).toHaveLength(2);
+        expect(screen.getByText(/best from October to February/)).toHaveTextContent(
+            '2 dishes for winter · best from October to February',
+        );
+    });
+
+    it('uses the singular English count for one dish', async () => {
+        await renderPage({ mua: 'xuan' }, 'en');
+
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+            'Spring in Hanoi: what to eat for something fresh?',
+        );
+        expect(screen.getByText(/best from February to April/)).toHaveTextContent(
+            '1 dish for spring · best from February to April',
+        );
+    });
+
+    it('shows the English empty states', async () => {
+        vi.mocked(getSeason).mockResolvedValue({ ...winter, dishes: [] });
+
+        await renderPage({}, 'en');
+
+        expect(screen.getByText('No dishes for winter yet')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'browse all dishes' })).toHaveAttribute('href', '/en/mon-an');
+    });
+
+    it('shows the English page when there are no seasons', async () => {
+        vi.mocked(listSeasons).mockResolvedValue([]);
+
+        await renderPage({}, 'en');
+
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Seasonal dishes');
+        expect(screen.getByText('No seasons yet')).toBeInTheDocument();
+        expect(screen.getByText('The season list is being updated.')).toBeInTheDocument();
+    });
+});
+
+describe('SeasonPage metadata', () => {
+    beforeEach(() => {
+        vi.stubEnv('SITE_URL', 'https://hanoicuisine.test');
+    });
+
+    it('builds localized metadata with canonical and hreflang alternates', async () => {
+        await expect(generateMetadata({ params: Promise.resolve({ locale: 'vi' }) })).resolves.toMatchObject({
+            title: 'Món theo mùa',
+            alternates: {
+                canonical: 'https://hanoicuisine.test/mon-theo-mua',
+                languages: {
+                    vi: 'https://hanoicuisine.test/mon-theo-mua',
+                    en: 'https://hanoicuisine.test/en/mon-theo-mua',
+                    'x-default': 'https://hanoicuisine.test/mon-theo-mua',
+                },
+            },
+        });
+        await expect(generateMetadata({ params: Promise.resolve({ locale: 'en' }) })).resolves.toMatchObject({
+            title: 'Seasonal dishes',
+            description: 'The best Hanoi dishes for spring, summer, autumn and winter, and when to enjoy them.',
+            alternates: { canonical: 'https://hanoicuisine.test/en/mon-theo-mua' },
+            openGraph: { locale: 'en_GB' },
+        });
     });
 });
