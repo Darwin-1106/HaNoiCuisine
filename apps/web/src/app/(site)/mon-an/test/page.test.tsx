@@ -36,6 +36,15 @@ describe('DishesPage', () => {
         expect(screen.getByRole('searchbox', { name: 'Tìm món ăn' })).toHaveValue('');
     });
 
+    it('still lists dishes when the season chips cannot be loaded', async () => {
+        vi.mocked(listSeasons).mockRejectedValue(new Error('down'));
+
+        await renderPage();
+
+        expect(screen.getByRole('link', { name: 'Phở bò' })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Tất cả mùa' })).toBeInTheDocument();
+    });
+
     it('passes the search text, season and page to the API and keeps them in links', async () => {
         vi.mocked(listDishes).mockResolvedValue(page([phoBo], { total: 30, page: 2 }));
 

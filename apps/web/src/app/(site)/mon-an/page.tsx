@@ -46,7 +46,10 @@ export default async function DishesPage(props: { searchParams: Promise<SearchPa
     const season = getSlug(params, 'season');
     const page = getPage(params);
 
-    const [result, seasons] = await Promise.all([listDishes({ q, season, page, limit: PAGE_SIZE }), listSeasons()]);
+    const [result, seasons] = await Promise.all([
+        listDishes({ q, season, page, limit: PAGE_SIZE }),
+        listSeasons().catch(() => []),
+    ]);
     const filtered = Boolean(q || season);
 
     return (

@@ -1,11 +1,30 @@
 // Ingredient checklist and numbered steps: side by side on desktop, segmented tabs on mobile
 'use client';
 import { Check } from 'lucide-react';
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
 import type { RecipeDetail } from '@/lib/api/types';
 import { STEPS_ANCHOR } from './recipe-anchors';
 
 type TabKey = 'nguyen-lieu' | 'cach-lam';
+
+const DESKTOP_QUERY = '(min-width: 1024px)';
+
+function subscribeDesktop(onChange: () => void) {
+    if (typeof window.matchMedia !== 'function') {
+        return () => undefined;
+    }
+    const query = window.matchMedia(DESKTOP_QUERY);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+}
+
+function useIsDesktop(): boolean {
+    return useSyncExternalStore(
+        subscribeDesktop,
+        () => typeof window.matchMedia === 'function' && window.matchMedia(DESKTOP_QUERY).matches,
+        () => false,
+    );
+}
 
 const TABS: TabKey[] = ['nguyen-lieu', 'cach-lam'];
 
@@ -17,6 +36,8 @@ function formatAmount(quantity: string | null, unit: string | null): string {
 
 export function RecipeGuide({ ingredients, steps, servings }: RecipeGuideProps) {
     const [active, setActive] = useState<TabKey>('nguyen-lieu');
+    const isDesktop = useIsDesktop();
+    const panelRole = isDesktop ? undefined : 'tabpanel';
     const tabRefs = useRef<Record<TabKey, HTMLButtonElement | null>>({ 'nguyen-lieu': null, 'cach-lam': null });
 
     useEffect(() => {
@@ -86,7 +107,7 @@ export function RecipeGuide({ ingredients, steps, servings }: RecipeGuideProps) 
 
             <section
                 id="panel-nguyen-lieu"
-                role="tabpanel"
+                role={panelRole}
                 aria-labelledby="tieu-de-nguyen-lieu"
                 className={`flex flex-col gap-4 rounded-3xl bg-muted p-7 ${panelClass('nguyen-lieu')}`}
             >
@@ -106,7 +127,7 @@ export function RecipeGuide({ ingredients, steps, servings }: RecipeGuideProps) 
                                         <span className="relative inline-flex shrink-0">
                                             <input
                                                 type="checkbox"
-                                                className="peer size-5 cursor-pointer appearance-none rounded-md border-[1.5px] border-line-strong bg-surface checked:border-brand checked:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                                                className="peer size-5 cursor-pointer appearance-none rounded-md border-[1.5px] border-line-input bg-surface checked:border-brand checked:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                                             />
                                             <Check
                                                 aria-hidden="true"
@@ -133,7 +154,7 @@ export function RecipeGuide({ ingredients, steps, servings }: RecipeGuideProps) 
 
             <section
                 id="panel-cach-lam"
-                role="tabpanel"
+                role={panelRole}
                 aria-labelledby="tieu-de-cach-lam"
                 className={`flex flex-col gap-7 ${panelClass('cach-lam')}`}
             >

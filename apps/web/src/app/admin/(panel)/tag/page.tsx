@@ -107,7 +107,7 @@ export default async function AdminTagsPage({ searchParams }: { searchParams: Pr
                     </DataTable>
                 </div>
                 <NameSlugForm
-                    key={editing ? editing.id : 'new'}
+                    key={editId ?? 'new'}
                     endpoint="/admin/tags"
                     noun="tag"
                     nameMax={100}
