@@ -45,6 +45,7 @@ adminRouter.get('/dishes', asyncHandler(dishController.list));
 adminRouter.get('/dishes/:id', asyncHandler(dishController.detail));
 adminRouter.post('/dishes', asyncHandler(dishController.create));
 adminRouter.patch('/dishes/:id', asyncHandler(dishController.update));
+adminRouter.delete('/dishes/:id', asyncHandler(dishController.remove));
 adminRouter.put('/dishes/:id/seasons/:seasonId', asyncHandler(dishController.saveSeason));
 adminRouter.delete('/dishes/:id/seasons/:seasonId', asyncHandler(dishController.removeSeason));
 adminRouter.put('/dishes/:id/tags/:tagId', asyncHandler(dishController.saveTag));

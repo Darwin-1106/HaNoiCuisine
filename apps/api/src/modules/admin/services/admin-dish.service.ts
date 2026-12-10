@@ -141,3 +141,36 @@ export async function saveAdminDishTag(dishId: number, tagId: number) {
 export async function removeAdminDishTag(dishId: number, tagId: number) {
     await prisma.dishTag.deleteMany({ where: { dishId, tagId } });
 }
+
+export type DeleteAdminDishResult = 'deleted' | 'not-found' | 'in-use';
+
+export async function deleteAdminDish(id: number): Promise<DeleteAdminDishResult> {
+    try {
+        return await prisma.$transaction(async (tx) => {
+            const dish = await tx.dish.findUnique({ where: { id }, select: { id: true } });
+            if (!dish) {
+                return 'not-found';
+            }
+            const [recipes, stops] = await Promise.all([
+                tx.recipe.count({ where: { dishId: id } }),
+                tx.itineraryStop.count({ where: { dishId: id } }),
+            ]);
+            if (recipes > 0 || stops > 0) {
+                return 'in-use';
+            }
+            await tx.dish.delete({ where: { id } });
+            return 'deleted';
+        });
+    } catch (error) {
+        if (
+            error instanceof Prisma.PrismaClientKnownRequestError &&
+            (error.code === 'P2003' || error.code === 'P2014')
+        ) {
+            return 'in-use';
+        }
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+            return 'not-found';
+        }
+        throw error;
+    }
+}
