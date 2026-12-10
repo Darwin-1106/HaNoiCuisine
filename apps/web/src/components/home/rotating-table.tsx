@@ -167,7 +167,7 @@ export function RotatingTable({ dishes, selected, onSelect, paused, stopped, onT
                 ))}
             </div>
 
-            <p aria-hidden="true" className="home-hero-caption hidden font-serif text-caption text-ink lg:block">
+            <p aria-hidden="true" className="home-hero-caption hidden font-serif text-caption text-ink xl:block">
                 {t.rich('caption', { br: () => <br /> })}
             </p>
             <p aria-hidden="true" className="home-hero-hint hidden text-sm/[22px] text-ink-muted lg:flex">

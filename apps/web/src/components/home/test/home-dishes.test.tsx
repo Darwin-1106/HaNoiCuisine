@@ -236,7 +236,7 @@ describe('HomeDishes', () => {
             expect(screen.getByText(/Choose from the table\./)).toHaveTextContent(
                 'Choose from the table.Discover a dish.',
             );
-            expect(screen.getByText(/Flavours from/)).toHaveTextContent('Flavours fromthe Old Quarter.');
+            expect(screen.getByText(/A taste of/)).toHaveTextContent('A taste ofold Hanoi.');
             expect(screen.getByText('Seasonal dish · Summer')).toBeInTheDocument();
             expect(screen.getByRole('radiogroup', { name: 'What would you like to eat today?' })).toBeInTheDocument();
             expect(radio('Bún chả')).toHaveAttribute('aria-checked', 'true');
