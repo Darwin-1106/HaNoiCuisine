@@ -1,13 +1,25 @@
-// Menu drawer from the right (full screen on phones): every section, search and account links, with a focus trap
+// Menu drawer from the right (full screen on phones): sections, search, language and account links, with a focus trap
 'use client';
 
 import { X } from 'lucide-react';
-import Link from 'next/link';
+import NextLink from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { buttonClasses } from '@/components/ui/button';
+import { Link } from '@/i18n/navigation';
+import { LanguageSwitcher } from './language-switcher';
 import { Logo } from './logo';
-import { adminItem, favoritesItem, isActive, navItems, searchItem, signInHref, type HeaderUser } from './nav-items';
+import {
+    adminItem,
+    favoritesItem,
+    isActive,
+    navItems,
+    searchItem,
+    signInHref,
+    signInItem,
+    type HeaderUser,
+} from './nav-items';
 import { useLogout } from './use-logout';
 
 type MenuDrawerProps = {
@@ -20,6 +32,8 @@ type MenuDrawerProps = {
 const FOCUSABLE = 'a[href], button:not([disabled])';
 
 export function MenuDrawer({ id, pathname, user, onClose }: MenuDrawerProps) {
+    const t = useTranslations('layout');
+    const locale = useLocale();
     const panelRef = useRef<HTMLDivElement>(null);
     const closeRef = useRef<HTMLButtonElement>(null);
     const { logout, pending, error } = useLogout();
@@ -71,7 +85,7 @@ export function MenuDrawer({ id, pathname, user, onClose }: MenuDrawerProps) {
                 id={id}
                 role="dialog"
                 aria-modal="true"
-                aria-label="Menu"
+                aria-label={t('drawer.label')}
                 className="absolute inset-y-0 right-0 flex w-full flex-col overflow-y-auto bg-page px-6 pt-5 pb-8 shadow-[-12px_0_40px_rgb(31_26_20/0.2)] transition-transform duration-300 ease-out motion-reduce:transition-none starting:translate-x-full sm:w-[380px] sm:px-10 sm:pt-7 sm:pb-10"
             >
                 <div className="flex items-center justify-between sm:justify-end">
@@ -81,14 +95,14 @@ export function MenuDrawer({ id, pathname, user, onClose }: MenuDrawerProps) {
                     <button
                         ref={closeRef}
                         type="button"
-                        aria-label="Đóng menu"
+                        aria-label={t('drawer.close')}
                         onClick={() => onClose(true)}
                         className="flex size-10 items-center justify-center rounded-full border border-line-strong bg-surface text-ink transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                     >
                         <X aria-hidden="true" className="size-5" />
                     </button>
                 </div>
-                <nav aria-label="Menu chính" className="mt-8">
+                <nav aria-label={t('drawer.nav')} className="mt-8">
                     <ul>
                         {links.map((item, index) => (
                             <li key={item.href} className="border-b border-line">
@@ -104,17 +118,21 @@ export function MenuDrawer({ id, pathname, user, onClose }: MenuDrawerProps) {
                                     >
                                         {String(index + 1).padStart(2, '0')}
                                     </span>
-                                    {item.label}
+                                    {t(`nav.${item.key}`)}
                                 </Link>
                             </li>
                         ))}
                     </ul>
                 </nav>
+                <LanguageSwitcher className="mt-6" onNavigate={() => onClose(false)} />
                 <div className="mt-auto flex flex-col gap-3 pt-8">
                     {user ? (
                         <>
                             <p className="text-sm font-medium text-ink-secondary">
-                                Xin chào, <span className="font-semibold text-ink">{user.name}</span>
+                                {t.rich('drawer.greeting', {
+                                    name: user.name,
+                                    strong: (chunks) => <span className="font-semibold text-ink">{chunks}</span>,
+                                })}
                             </p>
                             <Link
                                 href={favoritesItem.href}
@@ -122,16 +140,16 @@ export function MenuDrawer({ id, pathname, user, onClose }: MenuDrawerProps) {
                                 onClick={() => onClose(false)}
                                 className={buttonClasses('secondary', 'lg', 'w-full')}
                             >
-                                {favoritesItem.label}
+                                {t(`nav.${favoritesItem.key}`)}
                             </Link>
                             {user.role === 'ADMIN' ? (
-                                <Link
+                                <NextLink
                                     href={adminItem.href}
                                     onClick={() => onClose(false)}
                                     className={buttonClasses('secondary', 'lg', 'w-full')}
                                 >
-                                    {adminItem.label}
-                                </Link>
+                                    {t(`nav.${adminItem.key}`)}
+                                </NextLink>
                             ) : null}
                             <button
                                 type="button"
@@ -139,7 +157,7 @@ export function MenuDrawer({ id, pathname, user, onClose }: MenuDrawerProps) {
                                 onClick={onLogout}
                                 className={buttonClasses('ghost', 'md', 'w-full')}
                             >
-                                {pending ? 'Đang đăng xuất…' : 'Đăng xuất'}
+                                {pending ? t('account.signingOut') : t('account.signOut')}
                             </button>
                             {error ? (
                                 <p role="alert" className="text-center text-sm/[22px] text-ink-brand">
@@ -149,11 +167,11 @@ export function MenuDrawer({ id, pathname, user, onClose }: MenuDrawerProps) {
                         </>
                     ) : (
                         <Link
-                            href={signInHref(pathname)}
+                            href={signInHref(pathname, locale)}
                             onClick={() => onClose(false)}
                             className={buttonClasses('primary', 'lg', 'w-full')}
                         >
-                            Đăng nhập
+                            {t(`nav.${signInItem.key}`)}
                         </Link>
                     )}
                 </div>

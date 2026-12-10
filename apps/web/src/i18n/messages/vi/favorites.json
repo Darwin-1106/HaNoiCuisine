@@ -1,0 +1,25 @@
+{
+  "meta": {
+    "title": "Quán yêu thích",
+    "description": "Những quán ăn bạn đã lưu trên HàNội Cuisine."
+  },
+  "page": {
+    "eyebrow": "Tài khoản",
+    "title": "Quán yêu thích",
+    "count": "{count} quán đã lưu",
+    "emptyTitle": "Bạn chưa lưu quán nào",
+    "emptyHint": "Bấm “Lưu quán” trên trang một quán để thêm vào đây.",
+    "explore": "Khám phá quán ăn",
+    "pastEnd": "Trang này không có quán nào",
+    "firstPage": "Về trang đầu"
+  },
+  "list": {
+    "label": "Quán đã lưu",
+    "imageAlt": "Ảnh quán {name}",
+    "address": "Địa chỉ: ",
+    "remove": "Bỏ lưu",
+    "removeNamed": "Bỏ lưu {name}",
+    "removing": "Đang bỏ lưu…",
+    "removed": "Đã bỏ lưu {name}."
+  }
+}

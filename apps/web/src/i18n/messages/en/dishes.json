@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "title": "Dishes",
+    "description": "Look up Hanoi dishes by name and season, with restaurants that serve them and recipes.",
+    "detailDescription": "{name}: where to eat it, its best season and how to cook it.",
+    "notFound": "Dish not found"
+  },
+  "list": {
+    "title": "Hanoi dishes",
+    "search": "Search dishes",
+    "placeholder": "Search by dish name...",
+    "submit": "Search",
+    "seasonFilter": "Filter by season",
+    "allSeasons": "All seasons",
+    "results": "Dish list",
+    "count": "{count, plural, one {# dish} other {# dishes}}",
+    "matching": "{count, plural, one {matches} other {match}} your filters",
+    "emptyTitle": "No matching dishes found",
+    "clearFilters": "Clear filters",
+    "emptyAll": "The dish list is being updated."
+  },
+  "card": {
+    "restaurants": "See restaurants serving this dish",
+    "restaurantsLabel": "See restaurants serving {name}"
+  },
+  "detail": {
+    "seasons": "Best seasons",
+    "tags": "Tags",
+    "story": "The story behind the dish",
+    "restaurants": "Restaurants serving this dish",
+    "findRestaurants": "Find in the restaurant list",
+    "signature": "Signature dish",
+    "noRestaurants": "No restaurants in the list serve this dish yet.",
+    "recipes": "Recipes",
+    "servings": "Serves {count}"
+  }
+}

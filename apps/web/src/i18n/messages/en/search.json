@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "title": "Search",
+    "resultsTitle": "Results for “{q}”",
+    "description": "Search Hanoi restaurants, dishes, recipes and food guides."
+  },
+  "title": "Search",
+  "form": {
+    "label": "Search terms",
+    "placeholder": "Restaurants, dishes, recipes...",
+    "submit": "Search"
+  },
+  "prompt": {
+    "title": "What would you like to eat today?",
+    "message": "Enter a restaurant, dish, recipe or article."
+  },
+  "groups": {
+    "restaurants": "Restaurants",
+    "dishes": "Dishes",
+    "recipes": "Recipes",
+    "articles": "Guides"
+  },
+  "more": {
+    "restaurants": "More restaurants",
+    "dishes": "More dishes",
+    "recipes": "More recipes",
+    "articles": "More guides"
+  },
+  "results": {
+    "count": "{count, plural, one {# result} other {# results}}",
+    "summary": "<strong>{count, plural, one {# result} other {# results}}</strong> for “{q}”",
+    "none": "No results.",
+    "emptyTitle": "No results found",
+    "emptyMessage": "Nothing matches “{q}”. Try a shorter keyword or another dish name."
+  }
+}

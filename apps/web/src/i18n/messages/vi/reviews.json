@@ -1,0 +1,38 @@
+{
+  "list": {
+    "label": "Danh sách đánh giá",
+    "empty": "Chưa có đánh giá nào cho quán này.",
+    "justNow": "Vừa xong"
+  },
+  "form": {
+    "createLabel": "Viết đánh giá",
+    "editLabel": "Sửa đánh giá",
+    "rating": "Số sao",
+    "star": "{count} sao",
+    "comment": "Nhận xét",
+    "optional": "(không bắt buộc)",
+    "placeholder": "Món nào ngon, phục vụ ra sao…",
+    "characters": "{length}/{max} ký tự",
+    "ratingError": "Hãy chọn từ 1 đến 5 sao.",
+    "commentError": "Nhận xét cần từ 1 đến {max} ký tự.",
+    "sending": "Đang gửi…",
+    "save": "Lưu thay đổi",
+    "submit": "Gửi đánh giá",
+    "cancel": "Huỷ"
+  },
+  "own": {
+    "title": "Đánh giá của bạn",
+    "noComment": "Bạn chưa viết nhận xét.",
+    "write": "Viết đánh giá",
+    "edit": "Sửa",
+    "delete": "Xoá",
+    "confirmDelete": "Xoá đánh giá của bạn? Không thể hoàn tác.",
+    "deleteConfirmed": "Xoá đánh giá",
+    "deleting": "Đang xoá…",
+    "keep": "Giữ lại",
+    "created": "Cảm ơn bạn, đánh giá đã được đăng.",
+    "updated": "Đã lưu thay đổi.",
+    "deleted": "Đã xoá đánh giá của bạn.",
+    "conflict": "Bạn đã đánh giá quán này rồi. Bạn có thể sửa đánh giá bên dưới."
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "meta": {
+    "title": "Restaurants",
+    "description": "Great places to eat in Hanoi: search by name, filter by district, dish and price."
+  },
+  "list": {
+    "title": "Where to eat in Hanoi",
+    "results": "Results",
+    "count": "{count, plural, one {# restaurant} other {# restaurants}}",
+    "matching": "{count, plural, one {matches} other {match}} your filters",
+    "activeFilters": "Active filters",
+    "removeFilter": "Remove filter {label}",
+    "clearFilters": "Clear filters",
+    "query": "“{q}”",
+    "pastEnd": "No more restaurants on this page",
+    "firstPage": "Back to the first page",
+    "emptyTitle": "No matching restaurants found",
+    "emptyFiltered": "Try removing some filters or searching for something else.",
+    "emptyAll": "No restaurants have been featured yet."
+  },
+  "filters": {
+    "form": "Search and filter restaurants",
+    "search": "Search restaurants",
+    "placeholder": "Search by name or address...",
+    "submit": "Search",
+    "district": "District",
+    "allDistricts": "All districts",
+    "dish": "Dish",
+    "allDishes": "All dishes",
+    "price": "Price",
+    "allPrices": "Any price",
+    "maxPrice": "Up to {price}",
+    "apply": "Filter"
+  },
+  "card": {
+    "imageAlt": "Photo of {name}",
+    "signatureDish": "Featured dish:",
+    "price": "Price:",
+    "noPrice": "No price yet"
+  }
+}

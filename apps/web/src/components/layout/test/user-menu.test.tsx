@@ -1,15 +1,19 @@
 // Account menu tests: menu items by role, keyboard support, focus return and sign-out success or failure
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useRouter } from 'next/navigation';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiFetch } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
+import { renderWithIntl } from '@/test/intl';
+import { testMessages } from '@/test/messages';
 import { UserMenu } from '../user-menu';
-import { LOGOUT_ERROR } from '../use-logout';
 
 vi.mock('next/navigation', () => ({
+    usePathname: vi.fn(),
     useRouter: vi.fn(),
+    redirect: vi.fn(),
+    permanentRedirect: vi.fn(),
 }));
 
 vi.mock('@/lib/api/client', () => ({
@@ -26,7 +30,7 @@ describe('UserMenu', () => {
 
     it('opens a menu with favorites and sign-out for a reader, focusing the first item', async () => {
         const user = userEvent.setup();
-        render(<UserMenu user={{ name: 'Lan', role: 'USER' }} />);
+        renderWithIntl(<UserMenu user={{ name: 'Lan', role: 'USER' }} />);
         const button = screen.getByRole('button', { name: 'Tài khoản Lan' });
 
         expect(button).toHaveAttribute('aria-expanded', 'false');
@@ -43,7 +47,7 @@ describe('UserMenu', () => {
 
     it('adds the admin entry for an admin', async () => {
         const user = userEvent.setup();
-        render(<UserMenu user={{ name: 'Minh', role: 'ADMIN' }} />);
+        renderWithIntl(<UserMenu user={{ name: 'Minh', role: 'ADMIN' }} />);
 
         await user.click(screen.getByRole('button', { name: 'Tài khoản Minh' }));
 
@@ -52,7 +56,7 @@ describe('UserMenu', () => {
 
     it('moves through items with the arrow, Home and End keys', async () => {
         const user = userEvent.setup();
-        render(<UserMenu user={{ name: 'Minh', role: 'ADMIN' }} />);
+        renderWithIntl(<UserMenu user={{ name: 'Minh', role: 'ADMIN' }} />);
 
         await user.click(screen.getByRole('button', { name: 'Tài khoản Minh' }));
         const [favorites, admin, logout] = screen.getAllByRole('menuitem');
@@ -71,7 +75,7 @@ describe('UserMenu', () => {
 
     it('opens from the keyboard with ArrowDown and closes with Escape, returning focus', async () => {
         const user = userEvent.setup();
-        render(<UserMenu user={{ name: 'Lan', role: 'USER' }} />);
+        renderWithIntl(<UserMenu user={{ name: 'Lan', role: 'USER' }} />);
         const button = screen.getByRole('button', { name: 'Tài khoản Lan' });
 
         button.focus();
@@ -85,7 +89,7 @@ describe('UserMenu', () => {
 
     it('closes when clicking outside', async () => {
         const user = userEvent.setup();
-        render(
+        renderWithIntl(
             <>
                 <UserMenu user={{ name: 'Lan', role: 'USER' }} />
                 <p>Bên ngoài</p>
@@ -100,7 +104,7 @@ describe('UserMenu', () => {
 
     it('signs out through the API, then goes home and refreshes', async () => {
         const user = userEvent.setup();
-        render(<UserMenu user={{ name: 'Lan', role: 'USER' }} />);
+        renderWithIntl(<UserMenu user={{ name: 'Lan', role: 'USER' }} />);
 
         await user.click(screen.getByRole('button', { name: 'Tài khoản Lan' }));
         await user.click(screen.getByRole('menuitem', { name: 'Đăng xuất' }));
@@ -114,14 +118,44 @@ describe('UserMenu', () => {
     it('keeps the menu open with an alert when sign-out fails', async () => {
         vi.mocked(apiFetch).mockRejectedValue(new ApiError(500, 'Lỗi máy chủ'));
         const user = userEvent.setup();
-        render(<UserMenu user={{ name: 'Lan', role: 'USER' }} />);
+        renderWithIntl(<UserMenu user={{ name: 'Lan', role: 'USER' }} />);
 
         await user.click(screen.getByRole('button', { name: 'Tài khoản Lan' }));
         await user.click(screen.getByRole('menuitem', { name: 'Đăng xuất' }));
 
-        expect(await screen.findByRole('alert')).toHaveTextContent(LOGOUT_ERROR);
+        expect(await screen.findByRole('alert')).toHaveTextContent(testMessages.vi.layout.account.signOutError);
         expect(router.replace).not.toHaveBeenCalled();
         expect(router.refresh).not.toHaveBeenCalled();
         expect(screen.getByRole('menuitem', { name: 'Đăng xuất' })).toBeEnabled();
+    });
+
+    it('labels the menu in English, links favorites under /en and keeps the admin link unprefixed', async () => {
+        const user = userEvent.setup();
+        renderWithIntl(<UserMenu user={{ name: 'Minh', role: 'ADMIN' }} />, { locale: 'en' });
+
+        await user.click(screen.getByRole('button', { name: 'Account for Minh' }));
+
+        expect(screen.getByRole('menu', { name: 'Account' })).toBeInTheDocument();
+        expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+            'Favourites',
+            'Admin',
+            'Sign out',
+        ]);
+        expect(screen.getByRole('menuitem', { name: 'Favourites' })).toHaveAttribute('href', '/en/yeu-thich');
+        expect(screen.getByRole('menuitem', { name: 'Admin' })).toHaveAttribute('href', '/admin');
+    });
+
+    it('signs out to the English home page and shows the English error on failure', async () => {
+        const user = userEvent.setup();
+        renderWithIntl(<UserMenu user={{ name: 'Lan', role: 'USER' }} />, { locale: 'en' });
+
+        await user.click(screen.getByRole('button', { name: 'Account for Lan' }));
+        await user.click(screen.getByRole('menuitem', { name: 'Sign out' }));
+        expect(router.replace).toHaveBeenCalledWith('/en');
+
+        vi.mocked(apiFetch).mockRejectedValue(new ApiError(500, 'Lỗi máy chủ'));
+        await user.click(screen.getByRole('button', { name: 'Account for Lan' }));
+        await user.click(screen.getByRole('menuitem', { name: 'Sign out' }));
+        expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't sign out. Please try again.");
     });
 });

@@ -1,0 +1,51 @@
+{
+  "meta": {
+    "notFound": "Restaurant not found",
+    "where": "{address}, {district}, Hanoi.",
+    "fallbackDescription": "{name}: {where} Opening hours, prices and reviews."
+  },
+  "coverAlt": "Photo of {name}",
+  "infoLabel": "Restaurant details",
+  "dishes": {
+    "title": "Featured dishes",
+    "signature": "Signature dish"
+  },
+  "reviews": {
+    "title": "Reviews",
+    "summary": "{count, plural, one {# review} other {# reviews}} · average {average} / 5",
+    "none": "No reviews yet"
+  },
+  "info": {
+    "address": "Address",
+    "openHours": "Opening hours",
+    "price": "Price",
+    "pricePerPerson": "{price} per person",
+    "phone": "Phone",
+    "directions": "Directions",
+    "directionsNote": " (opens Google Maps in a new tab)"
+  },
+  "viewer": {
+    "signInPrompt": "<link>Sign in</link> to write a review and save this restaurant to your favourites.",
+    "unavailable": "Couldn't load your review. Please reload the page later."
+  },
+  "favorite": {
+    "save": "Save",
+    "saved": "Saved to Favourites.",
+    "removed": "Removed from Favourites.",
+    "viewList": "View list"
+  },
+  "problem": {
+    "signIn": "Sign in",
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "network": "Couldn't reach the server. Please try again.",
+    "status": {
+      "badRequest": "Some details aren't valid. Please check them and try again.",
+      "forbidden": "You don't have permission to do that.",
+      "notFound": "This item couldn't be found. It may have been removed.",
+      "conflict": "Something changed in the meantime. Reload the page and try again.",
+      "tooManyRequests": "Too many requests. Please wait a moment and try again.",
+      "server": "The server ran into a problem. Please try again later.",
+      "generic": "Something went wrong. Please try again."
+    }
+  }
+}

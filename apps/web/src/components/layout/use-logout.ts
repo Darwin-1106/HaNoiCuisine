@@ -1,14 +1,14 @@
 // Sign-out action shared by the account menu and the menu drawer: POST /auth/logout, refresh, then go home
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
+import { useRouter } from '@/i18n/navigation';
 import { apiFetch } from '@/lib/api/client';
-
-export const LOGOUT_ERROR = 'Chưa đăng xuất được, vui lòng thử lại.';
 
 export function useLogout() {
     const router = useRouter();
+    const t = useTranslations('layout.account');
     const [pending, setPending] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -18,7 +18,7 @@ export function useLogout() {
         try {
             await apiFetch('/auth/logout', { method: 'POST' });
         } catch {
-            setError(LOGOUT_ERROR);
+            setError(t('signOutError'));
             setPending(false);
             return false;
         }
@@ -26,7 +26,7 @@ export function useLogout() {
         router.refresh();
         setPending(false);
         return true;
-    }, [router]);
+    }, [router, t]);
 
     return { logout, pending, error };
 }

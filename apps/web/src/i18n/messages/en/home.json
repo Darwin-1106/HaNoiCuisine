@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "title": "Hanoi food by season",
+    "description": "Spin the table to pick a seasonal Hanoi dish, then explore great places to eat, recipes, guides and one-day itineraries."
+  },
+  "title": "Hanoi food by season",
+  "empty": {
+    "title": "No dishes yet",
+    "message": "The menu is being updated."
+  },
+  "error": "Couldn't load the dishes. Please try again later.",
+  "table": {
+    "label": "Rotating dish table",
+    "heading": "HàNội Cuisine: Hanoi food by season",
+    "caption": "Flavours from<br></br>the Old Quarter.",
+    "hint": "Choose from the table.<br></br>Discover a dish.",
+    "pause": "Stop spinning the table",
+    "resume": "Resume spinning the table"
+  },
+  "dish": {
+    "seasonal": "Seasonal dish · {season}",
+    "plain": "Hanoi dish",
+    "season": "{name}",
+    "seasons": {
+      "xuan": "Spring",
+      "ha": "Summer",
+      "thu": "Autumn",
+      "dong": "Winter"
+    },
+    "details": "View details",
+    "detailsLabel": "View details of {name}"
+  },
+  "dialog": {
+    "close": "Close",
+    "bestTime": "Best in",
+    "wholeSeason": "All season",
+    "dishPage": "View dish page",
+    "findRestaurants": "Find restaurants serving it"
+  },
+  "picker": {
+    "title": "What would you like <strong>to eat today?</strong>",
+    "page": "Page {page} / {total}",
+    "previous": "Previous dishes",
+    "next": "Next dishes"
+  },
+  "fan": {
+    "title": "Explore Hanoi",
+    "panels": {
+      "restaurants": {
+        "title": "Restaurants",
+        "teaser": "Find a great spot →"
+      },
+      "seasonal": {
+        "title": "Seasonal dishes",
+        "teaser": "Eat in season →"
+      },
+      "recipes": {
+        "title": "Recipes",
+        "teaser": "Get cooking →"
+      },
+      "guides": {
+        "title": "Guides",
+        "teaser": "Read the guides →"
+      },
+      "itineraries": {
+        "title": "Day itineraries",
+        "teaser": "Plan a day →"
+      }
+    }
+  }
+}

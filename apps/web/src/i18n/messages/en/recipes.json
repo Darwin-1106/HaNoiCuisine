@@ -1,0 +1,54 @@
+{
+  "meta": {
+    "title": "Recipes",
+    "description": "Cook Hanoi dishes at home, from Phở and Bún chả to Bánh cuốn, filtered by difficulty and dish."
+  },
+  "list": {
+    "title": "Recipes for Hanoi dishes",
+    "results": "Recipe list",
+    "count": "{count, plural, one {# recipe} other {# recipes}}",
+    "matching": "{count, plural, one {matches} other {match}} your filters",
+    "emptyTitle": "No recipes yet",
+    "emptyFiltered": "Try removing some filters to see more recipes.",
+    "emptyAll": "New recipes are coming soon."
+  },
+  "filters": {
+    "form": "Filter recipes",
+    "difficulty": "Difficulty",
+    "allDifficulties": "Any difficulty",
+    "dish": "Dish",
+    "allDishes": "All dishes",
+    "apply": "Filter",
+    "clear": "Clear filters"
+  },
+  "card": {
+    "time": "Time:",
+    "servings": "Serves:",
+    "difficulty": "Difficulty:"
+  },
+  "facts": {
+    "time": "Time",
+    "servings": "Serves",
+    "difficulty": "Difficulty",
+    "people": "{servings, plural, one {# person} other {# people}}"
+  },
+  "detail": {
+    "notFound": "Recipe not found",
+    "description": "{title}: ingredients and steps to cook {dish} at home for {servings, plural, one {# person} other {# people}}.",
+    "dishLink": "Dish: {dish}",
+    "startCooking": "Start cooking",
+    "guide": "Ingredients and method",
+    "others": "More recipes"
+  },
+  "guide": {
+    "tabs": "Recipe sections",
+    "ingredientsTab": "Ingredients · {count}",
+    "stepsTab": "Method · {count, plural, one {# step} other {# steps}}",
+    "ingredients": "Ingredients",
+    "forServings": "for {servings, plural, one {# person} other {# people}}",
+    "noIngredients": "No ingredient list yet.",
+    "steps": "Method",
+    "step": "Step {number}:",
+    "noSteps": "No steps yet."
+  }
+}

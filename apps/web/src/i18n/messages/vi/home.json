@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "title": "Ẩm thực Hà Nội theo mùa",
+    "description": "Xoay bàn ăn để chọn món Hà Nội theo mùa, rồi khám phá quán ngon, công thức, cẩm nang và lộ trình một ngày."
+  },
+  "title": "Ẩm thực Hà Nội theo mùa",
+  "empty": {
+    "title": "Chưa có món ăn nào",
+    "message": "Thực đơn đang được cập nhật."
+  },
+  "error": "Chưa tải được danh sách món. Vui lòng thử lại sau.",
+  "table": {
+    "label": "Bàn xoay món ăn",
+    "heading": "HàNội Cuisine: ẩm thực Hà Nội theo mùa",
+    "caption": "Ngon từ<br></br>phố cổ.",
+    "hint": "Bấm vào bàn.<br></br>Khám phá món ăn.",
+    "pause": "Dừng xoay bàn",
+    "resume": "Tiếp tục xoay bàn"
+  },
+  "dish": {
+    "seasonal": "Món theo mùa · {season}",
+    "plain": "Món Hà Nội",
+    "season": "Mùa {lowerName}",
+    "seasons": {
+      "xuan": "Mùa xuân",
+      "ha": "Mùa hạ",
+      "thu": "Mùa thu",
+      "dong": "Mùa đông"
+    },
+    "details": "Xem chi tiết",
+    "detailsLabel": "Xem chi tiết {name}"
+  },
+  "dialog": {
+    "close": "Đóng",
+    "bestTime": "Ngon nhất vào",
+    "wholeSeason": "Cả mùa",
+    "dishPage": "Xem trang món",
+    "findRestaurants": "Tìm quán có món này"
+  },
+  "picker": {
+    "title": "Hôm nay, bạn muốn <strong>ăn gì?</strong>",
+    "page": "Trang {page} / {total}",
+    "previous": "Trang món trước",
+    "next": "Trang món sau"
+  },
+  "fan": {
+    "title": "Khám phá Hà Nội",
+    "panels": {
+      "restaurants": {
+        "title": "Quán ăn",
+        "teaser": "Tìm quán ngon →"
+      },
+      "seasonal": {
+        "title": "Món theo mùa",
+        "teaser": "Ăn đúng mùa →"
+      },
+      "recipes": {
+        "title": "Công thức",
+        "teaser": "Vào bếp →"
+      },
+      "guides": {
+        "title": "Cẩm nang",
+        "teaser": "Đọc cẩm nang →"
+      },
+      "itineraries": {
+        "title": "Lộ trình 1 ngày",
+        "teaser": "Đi một ngày →"
+      }
+    }
+  }
+}

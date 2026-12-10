@@ -1,0 +1,41 @@
+{
+  "meta": {
+    "title": "Quán ăn",
+    "description": "Quán ăn ngon Hà Nội: tìm theo tên, lọc theo quận, món và mức giá."
+  },
+  "list": {
+    "title": "Quán ăn ngon Hà Nội",
+    "results": "Kết quả",
+    "count": "{count} quán",
+    "matching": "{count, plural, other {phù hợp bộ lọc}}",
+    "activeFilters": "Bộ lọc đang dùng",
+    "removeFilter": "Bỏ lọc {label}",
+    "clearFilters": "Xoá bộ lọc",
+    "query": "“{q}”",
+    "pastEnd": "Trang này không còn quán nào",
+    "firstPage": "Về trang đầu",
+    "emptyTitle": "Không tìm thấy quán phù hợp",
+    "emptyFiltered": "Thử bỏ bớt bộ lọc hoặc tìm với từ khoá khác.",
+    "emptyAll": "Chưa có quán nào được giới thiệu."
+  },
+  "filters": {
+    "form": "Tìm và lọc quán ăn",
+    "search": "Tìm quán",
+    "placeholder": "Tìm theo tên quán hoặc địa chỉ...",
+    "submit": "Tìm kiếm",
+    "district": "Quận",
+    "allDistricts": "Tất cả quận",
+    "dish": "Món",
+    "allDishes": "Tất cả món",
+    "price": "Mức giá",
+    "allPrices": "Mọi mức giá",
+    "maxPrice": "Đến {price}",
+    "apply": "Lọc"
+  },
+  "card": {
+    "imageAlt": "Ảnh quán {name}",
+    "signatureDish": "Món đặc trưng:",
+    "price": "Mức giá:",
+    "noPrice": "Chưa có giá"
+  }
+}

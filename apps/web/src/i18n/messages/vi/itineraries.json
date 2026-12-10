@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "title": "Lộ trình ăn uống",
+    "description": "Lộ trình ăn uống trong ngày ở Hà Nội: ăn gì, ở đâu, theo từng buổi.",
+    "notFound": "Không tìm thấy lộ trình",
+    "fallbackDescription": "Lộ trình ăn uống {count} điểm dừng ở Hà Nội."
+  },
+  "list": {
+    "eyebrow": "Lộ trình",
+    "title": "Lộ trình ăn uống",
+    "lead": "Ăn gì, ở đâu, theo từng buổi trong ngày.",
+    "emptyTitle": "Chưa có lộ trình nào",
+    "emptyMessage": "Các lộ trình mới sẽ sớm được cập nhật.",
+    "pastEnd": "Trang này không có lộ trình",
+    "firstPage": "Về trang đầu",
+    "featured": "Lộ trình nổi bật",
+    "view": "Xem lộ trình",
+    "others": "Lộ trình khác",
+    "all": "Tất cả lộ trình"
+  },
+  "stats": {
+    "stopsLabel": "Số điểm dừng",
+    "stops": "{count} điểm dừng",
+    "timeLabel": "Thời gian"
+  },
+  "slot": {
+    "MORNING": "Buổi sáng",
+    "NOON": "Buổi trưa",
+    "AFTERNOON": "Buổi chiều",
+    "EVENING": "Buổi tối"
+  },
+  "detail": {
+    "breadcrumb": "Lộ trình",
+    "stops": "Các điểm dừng",
+    "noStops": "Lộ trình này chưa có điểm dừng.",
+    "address": "Địa chỉ: ",
+    "recommended": "Món nên gọi:"
+  },
+  "map": {
+    "title": "Lộ trình trên bản đồ",
+    "missing": "{count} điểm dừng chưa có vị trí trên bản đồ.",
+    "loading": "Đang tải bản đồ…",
+    "region": "Bản đồ các điểm dừng",
+    "marker": "Điểm {number}: {name}"
+  }
+}

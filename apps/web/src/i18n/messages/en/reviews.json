@@ -1,0 +1,38 @@
+{
+  "list": {
+    "label": "Reviews",
+    "empty": "No reviews for this restaurant yet.",
+    "justNow": "Just now"
+  },
+  "form": {
+    "createLabel": "Write a review",
+    "editLabel": "Edit review",
+    "rating": "Rating",
+    "star": "{count, plural, one {# star} other {# stars}}",
+    "comment": "Comment",
+    "optional": "(optional)",
+    "placeholder": "Which dishes stood out, how was the service…",
+    "characters": "{length}/{max} characters",
+    "ratingError": "Choose 1 to 5 stars.",
+    "commentError": "Comments must be 1 to {max} characters long.",
+    "sending": "Sending…",
+    "save": "Save changes",
+    "submit": "Post review",
+    "cancel": "Cancel"
+  },
+  "own": {
+    "title": "Your review",
+    "noComment": "You haven't written a comment.",
+    "write": "Write a review",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirmDelete": "Delete your review? This can't be undone.",
+    "deleteConfirmed": "Delete review",
+    "deleting": "Deleting…",
+    "keep": "Keep it",
+    "created": "Thanks, your review is now live.",
+    "updated": "Changes saved.",
+    "deleted": "Your review has been deleted.",
+    "conflict": "You've already reviewed this restaurant. You can edit your review below."
+  }
+}

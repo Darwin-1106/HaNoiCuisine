@@ -1,0 +1,48 @@
+{
+  "breadcrumb": "Đường dẫn",
+  "errorState": {
+    "title": "Không tải được dữ liệu",
+    "message": "Máy chủ đang bận hoặc tạm thời không truy cập được. Vui lòng thử lại sau."
+  },
+  "errorPage": {
+    "message": "Máy chủ đang bận hoặc tạm thời không truy cập được.",
+    "retry": "Thử lại"
+  },
+  "notFound": {
+    "eyebrow": "Lỗi 404",
+    "title": "Không tìm thấy trang",
+    "message": "Trang bạn tìm có thể đã bị đổi tên hoặc không còn nữa.",
+    "home": "Về trang chủ"
+  },
+  "pagination": {
+    "label": "Phân trang",
+    "previous": "Trước",
+    "next": "Sau"
+  },
+  "rating": {
+    "stars": "{score} trên 5 sao",
+    "average": "Điểm trung bình",
+    "count": "({count} đánh giá)",
+    "none": "Chưa có đánh giá"
+  },
+  "format": {
+    "price": "{amount}đ",
+    "priceFrom": "Từ {price}",
+    "priceTo": "Đến {price}",
+    "minutes": "{minutes} phút",
+    "hours": "{hours} giờ",
+    "hoursMinutes": "{hours} giờ {minutes} phút",
+    "bestMonths": "Tháng {from} – {to}",
+    "timeSlot": {
+      "MORNING": "Sáng",
+      "NOON": "Trưa",
+      "AFTERNOON": "Chiều",
+      "EVENING": "Tối"
+    },
+    "difficulty": {
+      "EASY": "Dễ",
+      "MEDIUM": "Vừa",
+      "HARD": "Khó"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "title": "Món theo mùa",
+    "description": "Món ăn Hà Nội ngon nhất theo từng mùa xuân, hạ, thu, đông và thời điểm nên thưởng thức."
+  },
+  "title": "Món theo mùa",
+  "eyebrow": "Món theo mùa",
+  "picker": "Chọn mùa",
+  "names": {
+    "xuan": "Xuân",
+    "ha": "Hạ",
+    "thu": "Thu",
+    "dong": "Đông"
+  },
+  "labels": {
+    "xuan": "Mùa xuân",
+    "ha": "Mùa hạ",
+    "thu": "Mùa thu",
+    "dong": "Mùa đông"
+  },
+  "label": "Mùa {lower}",
+  "headlines": {
+    "xuan": "Mùa xuân Hà Nội: ăn gì cho tươi?",
+    "ha": "Mùa hạ Hà Nội: ăn gì cho mát?",
+    "thu": "Mùa thu Hà Nội: ăn gì cho thơm?",
+    "dong": "Mùa đông Hà Nội: ăn gì cho ấm?"
+  },
+  "headline": "{label} Hà Nội: ăn gì?",
+  "summary": {
+    "count": "{count} món",
+    "fit": "hợp {season}",
+    "months": "ngon nhất từ tháng {from} đến tháng {to}"
+  },
+  "empty": {
+    "title": "Chưa có món cho {season}",
+    "message": "Hãy chọn một mùa khác hoặc <link>xem tất cả món ăn</link>."
+  },
+  "noSeasons": {
+    "title": "Chưa có mùa nào",
+    "message": "Danh sách mùa đang được cập nhật."
+  }
+}

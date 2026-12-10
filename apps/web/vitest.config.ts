@@ -1,4 +1,4 @@
-// Vitest config for the web app: jsdom, React plugin, @/ alias, no-op server-only and Testing Library setup
+// Vitest config for the web app: jsdom, React plugin, @/ alias, no-op server-only, inlined next-intl and test setup
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
@@ -18,5 +18,10 @@ export default defineConfig({
         mockReset: true,
         restoreMocks: true,
         unstubEnvs: true,
+        server: {
+            deps: {
+                inline: ['next-intl'],
+            },
+        },
     },
 });

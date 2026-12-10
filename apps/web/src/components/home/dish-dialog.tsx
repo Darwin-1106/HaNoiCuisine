@@ -2,10 +2,11 @@
 'use client';
 
 import { ArrowRight, X } from 'lucide-react';
-import Link from 'next/link';
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { createPortal } from 'react-dom';
 import { buttonClasses } from '@/components/ui/button';
+import { Link } from '@/i18n/navigation';
 import { formatBestMonths } from '@/lib/format';
 import { dishEyebrow, dishHref, restaurantsForDishHref, seasonLabel, type HomeDish } from './home-data';
 
@@ -18,6 +19,9 @@ export function DishDialog({ dish, onClose }: DishDialogProps) {
     const panelRef = useRef<HTMLDivElement>(null);
     const closeRef = useRef<HTMLButtonElement>(null);
     const dragRef = useRef<number | null>(null);
+    const t = useTranslations('home.dialog');
+    const tDish = useTranslations('home.dish');
+    const locale = useLocale();
 
     useEffect(() => {
         closeRef.current?.focus();
@@ -87,7 +91,7 @@ export function DishDialog({ dish, onClose }: DishDialogProps) {
 
                 <div className="flex items-start justify-between gap-4">
                     <div className="flex flex-col gap-2">
-                        <p className="text-eyebrow font-medium text-ink-brand uppercase">{dishEyebrow(dish)}</p>
+                        <p className="text-eyebrow font-medium text-ink-brand uppercase">{dishEyebrow(dish, tDish)}</p>
                         <h2 id="dish-dialog-title" className="font-serif text-heading-s text-ink lg:text-heading">
                             {dish.name}
                         </h2>
@@ -99,7 +103,7 @@ export function DishDialog({ dish, onClose }: DishDialogProps) {
                         className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-line-strong bg-page text-ink transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                     >
                         <X aria-hidden="true" className="size-[18px]" />
-                        <span className="sr-only">Đóng</span>
+                        <span className="sr-only">{t('close')}</span>
                     </button>
                 </div>
 
@@ -112,7 +116,7 @@ export function DishDialog({ dish, onClose }: DishDialogProps) {
                 {dish.seasons.length > 0 ? (
                     <>
                         <hr className="border-line" />
-                        <h3 className="text-sm font-semibold text-ink">Ngon nhất vào</h3>
+                        <h3 className="text-sm font-semibold text-ink">{t('bestTime')}</h3>
                         <dl className="grid grid-cols-2 gap-2.5">
                             {dish.seasons.map((item) => (
                                 <div
@@ -120,10 +124,10 @@ export function DishDialog({ dish, onClose }: DishDialogProps) {
                                     className="flex flex-col gap-1 rounded-xl bg-muted px-3 py-2.5 lg:px-3.5 lg:py-3"
                                 >
                                     <dt className="text-xs font-medium tracking-[0.2px] text-ink-muted">
-                                        {seasonLabel(item.season.name)}
+                                        {seasonLabel(item.season, tDish)}
                                     </dt>
                                     <dd className="text-sm font-semibold text-ink">
-                                        {formatBestMonths(item.bestMonths) ?? 'Cả mùa'}
+                                        {formatBestMonths(item.bestMonths, locale) ?? t('wholeSeason')}
                                     </dd>
                                 </div>
                             ))}
@@ -138,11 +142,11 @@ export function DishDialog({ dish, onClose }: DishDialogProps) {
                         href={dishHref(dish.slug)}
                         className={buttonClasses('primary', 'md', 'max-lg:px-8 max-lg:py-4 max-lg:text-lg/[26px]')}
                     >
-                        Xem trang món
+                        {t('dishPage')}
                         <ArrowRight aria-hidden="true" className="size-4" />
                     </Link>
                     <Link href={restaurantsForDishHref(dish.slug)} className={buttonClasses('ghost', 'md')}>
-                        Tìm quán có món này
+                        {t('findRestaurants')}
                     </Link>
                 </div>
             </div>

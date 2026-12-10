@@ -1,0 +1,54 @@
+{
+  "meta": {
+    "title": "Công thức",
+    "description": "Công thức nấu các món Hà Nội tại nhà: phở, bún chả, bánh cuốn, lọc theo độ khó và theo món."
+  },
+  "list": {
+    "title": "Công thức nấu món Hà Nội",
+    "results": "Danh sách công thức",
+    "count": "{count} công thức",
+    "matching": "{count, plural, other {phù hợp bộ lọc}}",
+    "emptyTitle": "Chưa có công thức nào",
+    "emptyFiltered": "Thử bỏ bớt bộ lọc để xem thêm công thức.",
+    "emptyAll": "Công thức mới sẽ sớm được cập nhật."
+  },
+  "filters": {
+    "form": "Lọc công thức",
+    "difficulty": "Độ khó",
+    "allDifficulties": "Mọi độ khó",
+    "dish": "Món",
+    "allDishes": "Mọi món",
+    "apply": "Lọc",
+    "clear": "Xoá bộ lọc"
+  },
+  "card": {
+    "time": "Thời gian:",
+    "servings": "Khẩu phần:",
+    "difficulty": "Độ khó:"
+  },
+  "facts": {
+    "time": "Thời gian",
+    "servings": "Khẩu phần",
+    "difficulty": "Độ khó",
+    "people": "{servings} người"
+  },
+  "detail": {
+    "notFound": "Không tìm thấy công thức",
+    "description": "{title}: nguyên liệu và các bước nấu {dish} tại nhà cho {servings} người.",
+    "dishLink": "Món: {dish}",
+    "startCooking": "Bắt đầu nấu",
+    "guide": "Nguyên liệu và cách làm",
+    "others": "Công thức khác"
+  },
+  "guide": {
+    "tabs": "Nội dung công thức",
+    "ingredientsTab": "Nguyên liệu · {count}",
+    "stepsTab": "Cách làm · {count} bước",
+    "ingredients": "Nguyên liệu",
+    "forServings": "cho {servings} người",
+    "noIngredients": "Chưa có danh sách nguyên liệu.",
+    "steps": "Cách làm",
+    "step": "Bước {number}:",
+    "noSteps": "Chưa có hướng dẫn các bước."
+  }
+}

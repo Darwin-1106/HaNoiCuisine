@@ -1,0 +1,48 @@
+{
+  "breadcrumb": "Breadcrumb",
+  "errorState": {
+    "title": "Couldn't load the data",
+    "message": "The server is busy or temporarily unavailable. Please try again later."
+  },
+  "errorPage": {
+    "message": "The server is busy or temporarily unavailable.",
+    "retry": "Try again"
+  },
+  "notFound": {
+    "eyebrow": "Error 404",
+    "title": "Page not found",
+    "message": "The page you're looking for may have been renamed or no longer exists.",
+    "home": "Back to home"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "rating": {
+    "stars": "{score} out of 5 stars",
+    "average": "Average rating",
+    "count": "({count, plural, one {# review} other {# reviews}})",
+    "none": "No reviews yet"
+  },
+  "format": {
+    "price": "{amount} VND",
+    "priceFrom": "From {price}",
+    "priceTo": "Up to {price}",
+    "minutes": "{minutes} min",
+    "hours": "{hours} hr",
+    "hoursMinutes": "{hours} hr {minutes} min",
+    "bestMonths": "{fromName} – {toName}",
+    "timeSlot": {
+      "MORNING": "Morning",
+      "NOON": "Noon",
+      "AFTERNOON": "Afternoon",
+      "EVENING": "Evening"
+    },
+    "difficulty": {
+      "EASY": "Easy",
+      "MEDIUM": "Medium",
+      "HARD": "Hard"
+    }
+  }
+}

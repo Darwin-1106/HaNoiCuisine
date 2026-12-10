@@ -1,4 +1,4 @@
-// robots.txt tests: rules keep private, auth, admin and API paths out and point to the sitemap from SITE_URL
+// robots.txt tests: rules keep private and auth pages in both locales, admin and API out, and link the sitemap
 import { describe, expect, it, vi } from 'vitest';
 import robots, { dynamic } from '../robots';
 
@@ -11,7 +11,16 @@ describe('robots', () => {
                 {
                     userAgent: '*',
                     allow: '/',
-                    disallow: ['/admin', '/yeu-thich', '/dang-nhap', '/dang-ky', '/api'],
+                    disallow: [
+                        '/admin',
+                        '/yeu-thich',
+                        '/dang-nhap',
+                        '/dang-ky',
+                        '/en/yeu-thich',
+                        '/en/dang-nhap',
+                        '/en/dang-ky',
+                        '/api',
+                    ],
                 },
             ],
             sitemap: 'https://hanoicuisine.test/sitemap.xml',

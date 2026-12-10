@@ -1,12 +1,13 @@
-// Shared UI component tests: pagination, states, ratings, tags, food images, page header, pattern and buttons
+// Shared UI component tests: pagination, states, ratings, tags, food images, page header, pattern and buttons in vi and en
 import { render, screen, within } from '@testing-library/react';
 import Link from 'next/link';
 import { describe, expect, it } from 'vitest';
+import { renderWithIntl } from '@/test/intl';
 import { buttonClasses } from '../button';
 import { Container } from '../container';
 import { FoodImage } from '../food-image';
 import { PageHeader } from '../page-header';
-import { Pagination } from '../pagination';
+import { Pagination, PaginationNav } from '../pagination';
 import { PatternBackground } from '../pattern-background';
 import { RatingStars, RatingSummary } from '../rating-stars';
 import { EmptyState, ErrorState } from '../states';
@@ -14,20 +15,20 @@ import { Tag } from '../tag';
 
 describe('Pagination', () => {
     it('renders nothing when everything fits on one page', () => {
-        const { container } = render(<Pagination page={1} total={12} limit={12} basePath="/quan-an" />);
+        const { container } = renderWithIntl(<Pagination page={1} total={12} limit={12} basePath="/quan-an" />);
 
         expect(container).toBeEmptyDOMElement();
         expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
     });
 
     it('renders nothing for an empty list', () => {
-        const { container } = render(<Pagination page={1} total={0} limit={12} basePath="/quan-an" />);
+        const { container } = renderWithIntl(<Pagination page={1} total={0} limit={12} basePath="/quan-an" />);
 
         expect(container).toBeEmptyDOMElement();
     });
 
     it('links every page, keeps filters and marks the current page', () => {
-        render(
+        renderWithIntl(
             <Pagination
                 page={2}
                 total={30}
@@ -64,7 +65,7 @@ describe('Pagination', () => {
     });
 
     it('hides Trước on the first page and Sau on the last page', () => {
-        const { rerender } = render(<Pagination page={1} total={25} limit={12} basePath="/mon-an" />);
+        const { rerender } = renderWithIntl(<Pagination page={1} total={25} limit={12} basePath="/mon-an" />);
 
         expect(screen.queryByRole('link', { name: 'Trước' })).not.toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Sau' })).toHaveAttribute('href', '/mon-an?page=2');
@@ -77,9 +78,52 @@ describe('Pagination', () => {
     });
 });
 
+describe('Pagination in English', () => {
+    it('translates the labels and prefixes every link with /en', () => {
+        renderWithIntl(<Pagination page={2} total={30} limit={12} basePath="/quan-an" query={{ q: 'phở' }} />, {
+            locale: 'en',
+        });
+
+        const nav = screen.getByRole('navigation', { name: 'Pagination' });
+        expect(within(nav).getByRole('link', { name: 'Previous' })).toHaveAttribute(
+            'href',
+            '/en/quan-an?q=ph%E1%BB%9F',
+        );
+        expect(within(nav).getByRole('link', { name: 'Next' })).toHaveAttribute(
+            'href',
+            '/en/quan-an?q=ph%E1%BB%9F&page=3',
+        );
+    });
+
+    it('prefixes the home path without a trailing slash', () => {
+        renderWithIntl(<Pagination page={1} total={30} limit={12} basePath="/" />, { locale: 'en' });
+
+        expect(screen.getByRole('link', { name: '1' })).toHaveAttribute('href', '/en');
+        expect(screen.getByRole('link', { name: '2' })).toHaveAttribute('href', '/en?page=2');
+    });
+});
+
+describe('PaginationNav', () => {
+    it('uses the given labels and base path as is, without any locale context', () => {
+        render(
+            <PaginationNav
+                page={2}
+                total={30}
+                limit={12}
+                basePath="/admin/quan-an"
+                labels={{ nav: 'Phân trang', previous: 'Trước', next: 'Sau' }}
+            />,
+        );
+
+        const nav = screen.getByRole('navigation', { name: 'Phân trang' });
+        expect(within(nav).getByRole('link', { name: 'Trước' })).toHaveAttribute('href', '/admin/quan-an');
+        expect(within(nav).getByRole('link', { name: 'Sau' })).toHaveAttribute('href', '/admin/quan-an?page=3');
+    });
+});
+
 describe('EmptyState and ErrorState', () => {
     it('EmptyState shows the title and optional content without an alert role', () => {
-        render(
+        renderWithIntl(
             <EmptyState title="Không tìm thấy quán nào">
                 <Link href="/quan-an">Xóa bộ lọc</Link>
             </EmptyState>,
@@ -91,7 +135,7 @@ describe('EmptyState and ErrorState', () => {
     });
 
     it('ErrorState is an alert with default title and message', () => {
-        render(<ErrorState />);
+        renderWithIntl(<ErrorState />);
 
         const alert = screen.getByRole('alert');
         expect(alert).toHaveTextContent('Không tải được dữ liệu');
@@ -99,7 +143,7 @@ describe('EmptyState and ErrorState', () => {
     });
 
     it('ErrorState accepts a custom title and message', () => {
-        render(<ErrorState title="Lỗi tìm kiếm">Thử lại sau ít phút.</ErrorState>);
+        renderWithIntl(<ErrorState title="Lỗi tìm kiếm">Thử lại sau ít phút.</ErrorState>);
 
         const alert = screen.getByRole('alert');
         expect(alert).toHaveTextContent('Lỗi tìm kiếm');
@@ -110,7 +154,7 @@ describe('EmptyState and ErrorState', () => {
 
 describe('RatingStars and RatingSummary', () => {
     it('RatingStars is one image labelled with the Vietnamese score', () => {
-        const { container } = render(<RatingStars value={4.666} />);
+        const { container } = renderWithIntl(<RatingStars value={4.666} />);
 
         expect(screen.getByRole('img', { name: '4,7 trên 5 sao' })).toBeInTheDocument();
         expect(container.querySelectorAll('svg')).toHaveLength(5);
@@ -118,7 +162,7 @@ describe('RatingStars and RatingSummary', () => {
     });
 
     it('RatingStars fills the rounded number of stars', () => {
-        const { container } = render(<RatingStars value={3.5} size="md" />);
+        const { container } = renderWithIntl(<RatingStars value={3.5} size="md" />);
 
         const svgs = Array.from(container.querySelectorAll('svg'));
         expect(svgs.filter((svg) => svg.getAttribute('class')?.includes('fill-rating'))).toHaveLength(4);
@@ -126,7 +170,7 @@ describe('RatingStars and RatingSummary', () => {
     });
 
     it('RatingSummary shows the average and the count', () => {
-        render(<RatingSummary average={4.7} count={12} />);
+        renderWithIntl(<RatingSummary average={4.7} count={12} />);
 
         expect(screen.getByText('Điểm trung bình', { exact: false })).toHaveClass('sr-only');
         expect(screen.getByText('(12 đánh giá)')).toBeInTheDocument();
@@ -134,7 +178,7 @@ describe('RatingStars and RatingSummary', () => {
     });
 
     it('RatingSummary compact shows only the count number', () => {
-        render(<RatingSummary average={5} count={3} compact />);
+        renderWithIntl(<RatingSummary average={5} count={3} compact />);
 
         expect(document.body).toHaveTextContent('5,0');
         expect(screen.getByText('(3)')).toBeInTheDocument();
@@ -146,9 +190,41 @@ describe('RatingStars and RatingSummary', () => {
         [null, 4],
         [4.5, 0],
     ])('RatingSummary says there are no reviews for average %s and count %s', (average, count) => {
-        render(<RatingSummary average={average} count={count} />);
+        renderWithIntl(<RatingSummary average={average} count={count} />);
 
         expect(screen.getByText('Chưa có đánh giá')).toBeInTheDocument();
+    });
+});
+
+describe('English states and ratings', () => {
+    it('ErrorState shows the English default title and message', () => {
+        renderWithIntl(<ErrorState />, { locale: 'en' });
+
+        const alert = screen.getByRole('alert');
+        expect(alert).toHaveTextContent("Couldn't load the data");
+        expect(alert).toHaveTextContent('The server is busy or temporarily unavailable. Please try again later.');
+    });
+
+    it('RatingStars and RatingSummary use the English decimal point and plural', () => {
+        renderWithIntl(
+            <>
+                <RatingStars value={4.666} />
+                <RatingSummary average={4.7} count={1} />
+            </>,
+            { locale: 'en' },
+        );
+
+        expect(screen.getByRole('img', { name: '4.7 out of 5 stars' })).toBeInTheDocument();
+        expect(screen.getByText('(1 review)')).toBeInTheDocument();
+        expect(document.body).toHaveTextContent('Average rating 4.7(1 review)');
+    });
+
+    it('RatingSummary pluralises and says there are no reviews in English', () => {
+        const { rerender } = renderWithIntl(<RatingSummary average={4} count={12} />, { locale: 'en' });
+        expect(screen.getByText('(12 reviews)')).toBeInTheDocument();
+
+        rerender(<RatingSummary average={null} count={0} />);
+        expect(screen.getByText('No reviews yet')).toBeInTheDocument();
     });
 });
 
@@ -159,7 +235,7 @@ describe('Tag', () => {
         ['brand', 'bg-brand-subtle'],
         ['success', 'bg-success-subtle'],
     ] as const)('renders the %s tone', (tone, className) => {
-        render(<Tag tone={tone}>Mùa đông</Tag>);
+        renderWithIntl(<Tag tone={tone}>Mùa đông</Tag>);
 
         expect(screen.getByText('Mùa đông')).toHaveClass(className, 'rounded-full');
     });
@@ -167,7 +243,7 @@ describe('Tag', () => {
 
 describe('FoodImage', () => {
     it('renders an https image with its alt text', () => {
-        render(<FoodImage src="https://images.example.test/pho.jpg" alt="Phở bò" />);
+        renderWithIntl(<FoodImage src="https://images.example.test/pho.jpg" alt="Phở bò" />);
 
         const image = screen.getByRole('img', { name: 'Phở bò' });
         expect(image.tagName).toBe('IMG');
@@ -182,7 +258,7 @@ describe('FoodImage', () => {
         ['a protocol-relative URL', '//images.example.test/pho.jpg'],
         ['an empty string', ''],
     ])('renders the monogram placeholder for %s', (_case, src) => {
-        const { container } = render(<FoodImage src={src} alt="phở bò" className="aspect-square" />);
+        const { container } = renderWithIntl(<FoodImage src={src} alt="phở bò" className="aspect-square" />);
 
         const placeholder = screen.getByRole('img', { name: 'phở bò' });
         expect(placeholder.tagName).toBe('DIV');
@@ -192,13 +268,13 @@ describe('FoodImage', () => {
     });
 
     it('uses a dot when the alt text is blank', () => {
-        render(<FoodImage src={null} alt="  " />);
+        renderWithIntl(<FoodImage src={null} alt="  " />);
 
         expect(document.querySelector('[role="img"]')).toHaveTextContent('·');
     });
 
     it('uppercases Vietnamese initials', () => {
-        render(<FoodImage src={null} alt="đậu phụ" />);
+        renderWithIntl(<FoodImage src={null} alt="đậu phụ" />);
 
         expect(screen.getByRole('img', { name: 'đậu phụ' })).toHaveTextContent('Đ');
     });
@@ -206,7 +282,7 @@ describe('FoodImage', () => {
 
 describe('PageHeader', () => {
     it('renders the h1, eyebrow, lead and children', () => {
-        render(
+        renderWithIntl(
             <PageHeader eyebrow="Khám phá" title="Quán ăn Hà Nội" lead="Những quán được yêu thích.">
                 <button type="button">Lọc</button>
             </PageHeader>,
@@ -219,7 +295,7 @@ describe('PageHeader', () => {
     });
 
     it('omits the eyebrow and lead when not given', () => {
-        const { container } = render(<PageHeader title="Món ăn" />);
+        const { container } = renderWithIntl(<PageHeader title="Món ăn" />);
 
         expect(screen.getByRole('heading', { level: 1, name: 'Món ăn' })).toBeInTheDocument();
         expect(container.querySelectorAll('p')).toHaveLength(0);
@@ -228,7 +304,7 @@ describe('PageHeader', () => {
 
 describe('PatternBackground', () => {
     it('is hidden from assistive tech and never catches clicks', () => {
-        const { container } = render(<PatternBackground />);
+        const { container } = renderWithIntl(<PatternBackground />);
 
         const layer = container.firstElementChild;
         expect(layer).toHaveAttribute('aria-hidden', 'true');
@@ -237,7 +313,7 @@ describe('PatternBackground', () => {
     });
 
     it('accepts the lighter opacity', () => {
-        const { container } = render(<PatternBackground opacity="opacity-35" />);
+        const { container } = renderWithIntl(<PatternBackground opacity="opacity-35" />);
 
         expect(container.firstElementChild).toHaveClass('opacity-35');
         expect(container.firstElementChild).not.toHaveClass('opacity-50');
@@ -246,7 +322,7 @@ describe('PatternBackground', () => {
 
 describe('Container', () => {
     it('wraps children and appends extra classes', () => {
-        render(<Container className="py-10">Nội dung</Container>);
+        renderWithIntl(<Container className="py-10">Nội dung</Container>);
 
         expect(screen.getByText('Nội dung')).toHaveClass('mx-auto', 'max-w-7xl', 'py-10');
     });

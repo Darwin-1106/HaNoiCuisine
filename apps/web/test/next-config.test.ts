@@ -1,4 +1,4 @@
-// Next config tests: /api proxy from API_BASE_URL, security headers, hidden X-Powered-By header, no generated agent files
+// Next config tests: /api proxy, security headers, hidden X-Powered-By, no agent files, next-intl and global 404 wiring
 import { describe, expect, it, vi } from 'vitest';
 import nextConfig from '../next.config';
 
@@ -53,5 +53,17 @@ describe('next.config', () => {
 
     it('does not let next dev write AGENTS.md into the app', () => {
         expect(nextConfig.agentRules).toBe(false);
+    });
+
+    it('keeps the Tailwind Turbopack rule and points next-intl at the request config', () => {
+        expect(nextConfig.turbopack?.rules?.['*.css']).toEqual({
+            loaders: ['@tailwindcss/turbopack'],
+            as: '*.css',
+        });
+        expect(nextConfig.turbopack?.resolveAlias?.['next-intl/config']).toBe('./src/i18n/request.ts');
+    });
+
+    it('enables the global not-found page for the multiple root layouts', () => {
+        expect(nextConfig.experimental?.globalNotFound).toBe(true);
     });
 });

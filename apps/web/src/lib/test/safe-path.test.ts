@@ -9,11 +9,14 @@ describe('safeNextPath', () => {
         ['/quan-an?district=hoan-kiem&page=2', '/quan-an?district=hoan-kiem&page=2'],
         ['/mon-an/pho-bo#cong-thuc', '/mon-an/pho-bo#cong-thuc'],
         ['/a/../ca-nhan', '/ca-nhan'],
+        ['/en/quan-an?page=2', '/en/quan-an?page=2'],
+        ['/en', '/en'],
     ])('keeps %s as %s', (value, expected) => {
         expect(safeNextPath(value)).toBe(expected);
     });
 
     it.each([
+        '/en\\evil.example',
         '//evil.example',
         '/\\evil.example',
         '\\\\evil.example',
@@ -29,12 +32,15 @@ describe('safeNextPath', () => {
         expect(safeNextPath(value)).toBe('/');
     });
 
-    it.each(['/a/..//evil.example', '/.//evil.example', '/quan-an/../..//evil.example?x=1'])(
-        'rejects %j, which dot segments would normalize to a protocol-relative path',
-        (value) => {
-            expect(safeNextPath(value)).toBe('/');
-        },
-    );
+    it.each([
+        '/a/..//evil.example',
+        '/.//evil.example',
+        '/quan-an/../..//evil.example?x=1',
+        '/en/..//evil.example',
+        '/en/../..//evil.example',
+    ])('rejects %j, which dot segments would normalize to a protocol-relative path', (value) => {
+        expect(safeNextPath(value)).toBe('/');
+    });
 
     it.each([undefined, null])('returns the fallback for %s', (value) => {
         expect(safeNextPath(value)).toBe('/');

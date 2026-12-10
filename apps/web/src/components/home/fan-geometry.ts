@@ -1,12 +1,14 @@
 // Folding fan geometry: points on a circle, annular wedge paths and the five explore panels
-export type FanPanel = { number: string; title: string; href: string; teaser: string };
+export type FanPanelKey = 'restaurants' | 'seasonal' | 'recipes' | 'guides' | 'itineraries';
+
+export type FanPanel = { number: string; key: FanPanelKey; href: string };
 
 export const FAN_PANELS: FanPanel[] = [
-    { number: '01', title: 'Quán ăn', href: '/quan-an', teaser: 'Tìm quán ngon →' },
-    { number: '02', title: 'Món theo mùa', href: '/mon-theo-mua', teaser: 'Ăn đúng mùa →' },
-    { number: '03', title: 'Công thức', href: '/cong-thuc', teaser: 'Vào bếp →' },
-    { number: '04', title: 'Cẩm nang', href: '/cam-nang', teaser: 'Đọc cẩm nang →' },
-    { number: '05', title: 'Lộ trình 1 ngày', href: '/lo-trinh', teaser: 'Đi một ngày →' },
+    { number: '01', key: 'restaurants', href: '/quan-an' },
+    { number: '02', key: 'seasonal', href: '/mon-theo-mua' },
+    { number: '03', key: 'recipes', href: '/cong-thuc' },
+    { number: '04', key: 'guides', href: '/cam-nang' },
+    { number: '05', key: 'itineraries', href: '/lo-trinh' },
 ];
 
 export const FAN_START = 180;

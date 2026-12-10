@@ -1,5 +1,5 @@
-// Site logo: bronze H mark and the HàNội Cuisine wordmark linking home, in default or inverse tone
-import Link from 'next/link';
+// Site logo: bronze H mark and the HàNội Cuisine wordmark linking to the home page of the current locale
+import { Link } from '@/i18n/navigation';
 
 type LogoProps = {
     tone?: 'default' | 'inverse';

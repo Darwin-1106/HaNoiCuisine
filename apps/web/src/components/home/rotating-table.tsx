@@ -2,6 +2,7 @@
 'use client';
 
 import { Pause, Play, RotateCw } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from 'react';
 import { FoodImage } from '@/components/ui/food-image';
 import type { HomeDish } from './home-data';
@@ -49,6 +50,7 @@ export function RotatingTable({ dishes, selected, onSelect, paused, stopped, onT
     const spinning = !paused && !stopped && !reduced;
     const spinningRef = useRef(spinning);
     const factors = plateFactors(count);
+    const t = useTranslations('home.table');
 
     useEffect(() => {
         spinningRef.current = spinning;
@@ -125,8 +127,8 @@ export function RotatingTable({ dishes, selected, onSelect, paused, stopped, onT
     } as CSSProperties;
 
     return (
-        <section aria-label="Bàn xoay món ăn" className="home-hero">
-            <h1 className="sr-only">HàNội Cuisine: ẩm thực Hà Nội theo mùa</h1>
+        <section aria-label={t('label')} className="home-hero">
+            <h1 className="sr-only">{t('heading')}</h1>
             <div
                 ref={tableRef}
                 aria-hidden="true"
@@ -166,17 +168,11 @@ export function RotatingTable({ dishes, selected, onSelect, paused, stopped, onT
             </div>
 
             <p aria-hidden="true" className="home-hero-caption hidden font-serif text-caption text-ink lg:block">
-                Ngon từ
-                <br />
-                phố cổ.
+                {t.rich('caption', { br: () => <br /> })}
             </p>
             <p aria-hidden="true" className="home-hero-hint hidden text-sm/[22px] text-ink-muted lg:flex">
                 <RotateCw className="size-[22px] shrink-0" />
-                <span>
-                    Bấm vào bàn.
-                    <br />
-                    Khám phá món ăn.
-                </span>
+                <span>{t.rich('hint', { br: () => <br /> })}</span>
             </p>
             {reduced ? null : (
                 <button
@@ -189,7 +185,7 @@ export function RotatingTable({ dishes, selected, onSelect, paused, stopped, onT
                     ) : (
                         <Pause aria-hidden="true" className="size-4" />
                     )}
-                    <span className="sr-only">{stopped ? 'Tiếp tục xoay bàn' : 'Dừng xoay bàn'}</span>
+                    <span className="sr-only">{stopped ? t('resume') : t('pause')}</span>
                 </button>
             )}
         </section>
