@@ -124,7 +124,7 @@ function SeasonRow({
                     </button>
                 ) : null}
             </form>
-            <p role="status" className="text-xs/4 font-medium text-ink-success empty:hidden">
+            <p role="status" className="text-xs/4 font-medium text-ink-success empty:sr-only">
                 {status}
             </p>
         </li>

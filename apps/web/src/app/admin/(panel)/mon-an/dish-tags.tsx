@@ -135,7 +135,7 @@ export function DishTags({ dishId, tags, linkedSlugs }: DishTagsProps) {
                 </>
             )}
             {mutation.error ? <Notice tone="error">{mutation.error}</Notice> : null}
-            <p role="status" className="text-xs/4 font-medium text-ink-success empty:hidden">
+            <p role="status" className="text-xs/4 font-medium text-ink-success empty:sr-only">
                 {status}
             </p>
         </FormCard>

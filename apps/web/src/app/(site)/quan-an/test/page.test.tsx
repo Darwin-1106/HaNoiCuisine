@@ -1,15 +1,16 @@
 // Restaurant list page tests: API arguments from the URL, filter form, cards, empty state and pagination
 import { render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { listDishes, listDistricts, listRestaurants } from '@/lib/api/public';
+import { getDish, listDishes, listDistricts, listRestaurants } from '@/lib/api/public';
 import type { RestaurantListItem } from '@/lib/api/types';
-import { bunCha, page, phoBo, phoThin } from '@/test/fixtures';
+import { bunCha, page, phoBo, phoBoDetail, phoThin } from '@/test/fixtures';
 import RestaurantsPage from '../page';
 
 vi.mock('@/lib/api/public', () => ({
     listRestaurants: vi.fn(),
     listDistricts: vi.fn(),
     listDishes: vi.fn(),
+    getDish: vi.fn(),
 }));
 
 const districts = [
@@ -127,6 +128,23 @@ describe('RestaurantsPage', () => {
         });
         expect(screen.getByRole('combobox', { name: 'Quận' })).toHaveValue('');
         expect(screen.getByRole('combobox', { name: 'Mức giá' })).toHaveValue('');
+    });
+
+    it('keeps a selected dish that is not among the first 50 options', async () => {
+        vi.mocked(getDish).mockResolvedValue({ ...phoBoDetail, name: 'Bánh tôm', slug: 'banh-tom' });
+
+        await renderPage({ dish: 'banh-tom' });
+
+        expect(getDish).toHaveBeenCalledWith('banh-tom');
+        const dish = within(screen.getByRole('combobox', { name: 'Món' }));
+        expect(dish.getByRole('option', { name: 'Bánh tôm' })).toHaveValue('banh-tom');
+        expect(screen.getByRole('combobox', { name: 'Món' })).toHaveValue('banh-tom');
+    });
+
+    it('does not look up a dish that is already among the options', async () => {
+        await renderPage({ dish: 'bun-cha' });
+
+        expect(getDish).not.toHaveBeenCalled();
     });
 
     it('builds a GET search form with the district, dish and price options', async () => {

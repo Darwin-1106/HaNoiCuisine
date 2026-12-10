@@ -7,7 +7,7 @@ import { buttonClasses } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
 import { Pagination } from '@/components/ui/pagination';
 import { EmptyState } from '@/components/ui/states';
-import { listDishes, listDistricts, listRestaurants } from '@/lib/api/public';
+import { getDish, listDishes, listDistricts, listRestaurants } from '@/lib/api/public';
 import type { SearchParams } from '@/lib/search-params';
 import { Breadcrumb } from './_components/breadcrumb';
 import {
@@ -60,15 +60,27 @@ function activeFilters(
     return active;
 }
 
+async function withSelectedDish<T extends { name: string; slug: string }>(
+    dishes: T[],
+    selected: string | undefined,
+): Promise<Array<{ name: string; slug: string }>> {
+    if (!selected || dishes.some((dish) => dish.slug === selected)) {
+        return dishes;
+    }
+    const dish = await getDish(selected).catch(() => null);
+    return dish ? [...dishes, { name: dish.name, slug: dish.slug }] : dishes;
+}
+
 export default async function RestaurantsPage(props: { searchParams: Promise<SearchParams> }) {
     const { filters, page } = parseFilters(await props.searchParams);
-    const [result, districts, dishes] = await Promise.all([
+    const [result, districts, firstDishes] = await Promise.all([
         listRestaurants({ ...filters, page, limit: PAGE_SIZE }),
         listDistricts().catch(() => []),
         listDishes({ limit: 50 })
             .then((dishPage) => dishPage.items)
             .catch(() => []),
     ]);
+    const dishes = await withSelectedDish(firstDishes, filters.dish);
     const filtered = hasFilters(filters);
     const chips = activeFilters(filters, districts, dishes);
 

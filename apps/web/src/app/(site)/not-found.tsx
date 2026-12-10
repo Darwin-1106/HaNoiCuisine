@@ -1,2 +1,6 @@
-// 404 inside the public site (missing slugs), rendered with the site header and footer
-export { default } from '../not-found';
+// 404 inside the public site (missing slugs): the site layout already provides the header, main and footer
+import { NotFoundContent } from '@/components/ui/not-found-content';
+
+export default function SiteNotFound() {
+    return <NotFoundContent />;
+}

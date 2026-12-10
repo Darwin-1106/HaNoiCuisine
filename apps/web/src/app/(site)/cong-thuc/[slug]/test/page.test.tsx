@@ -90,6 +90,20 @@ describe('RecipeDetailPage', () => {
         expect(screen.getByRole('link', { name: 'Bắt đầu nấu' })).toHaveAttribute('href', '#cach-lam');
     });
 
+    it('shows both sections as plain regions on desktop, where the tabs are hidden', async () => {
+        vi.stubGlobal('matchMedia', (query: string) => ({
+            matches: query === '(min-width: 1024px)',
+            addEventListener: () => undefined,
+            removeEventListener: () => undefined,
+        }));
+        await renderPage();
+
+        expect(screen.queryByRole('tabpanel')).not.toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: 'Nguyên liệu' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: 'Cách làm' })).toBeInTheDocument();
+        vi.unstubAllGlobals();
+    });
+
     it('leaves out the cook time when the API has none', async () => {
         vi.mocked(getRecipe).mockResolvedValue({ ...recipe, cookMinutes: null });
 

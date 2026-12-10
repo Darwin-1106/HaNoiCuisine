@@ -14,6 +14,7 @@ import {
 } from '../schemas/admin-dish.schema.js';
 import {
     createAdminDish,
+    deleteAdminDish,
     getAdminDishById,
     listAdminDishes,
     removeAdminDishSeason,
@@ -166,5 +167,24 @@ export async function removeTag(req: Request, res: Response) {
 
     const { id, tagId } = params.data;
     await removeAdminDishTag(id, tagId);
+    res.set('Cache-Control', 'no-store').status(204).end();
+}
+
+export async function remove(req: Request, res: Response) {
+    const params = adminDishParams.safeParse(req.params);
+    if (!params.success) {
+        res.status(400).json({ error: 'Tham số không hợp lệ', details: z.flattenError(params.error) });
+        return;
+    }
+
+    const result = await deleteAdminDish(params.data.id);
+    if (result === 'not-found') {
+        res.status(404).json({ error: 'Không tìm thấy món ăn' });
+        return;
+    }
+    if (result === 'in-use') {
+        res.status(409).json({ error: 'Món ăn đang được sử dụng' });
+        return;
+    }
     res.set('Cache-Control', 'no-store').status(204).end();
 }

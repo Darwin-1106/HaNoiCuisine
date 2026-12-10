@@ -85,6 +85,7 @@ describe('AdminEditArticlePage', () => {
         const { unmount } = render(await renderPage('3', { 'da-tao': '1' }));
 
         expect(screen.getByRole('heading', { level: 1, name: `Sửa bài: ${article.title}` })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Xoá bài viết' })).toBeInTheDocument();
         expect(field(/^Tiêu đề/)).toHaveValue(article.title);
         expect(field(/^Slug/)).toHaveValue(article.slug);
         expect(field(/^Tóm tắt/)).toHaveValue(article.summary);

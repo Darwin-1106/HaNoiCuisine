@@ -180,6 +180,35 @@ describe('NameSlugForm (edit)', () => {
         expect(refresh).toHaveBeenCalledTimes(1);
     });
 
+    it('stays in edit mode with its notice when the renamed item leaves the current list page', async () => {
+        const user = userEvent.setup();
+        fetchMock.mockResolvedValue(jsonResponse(200, { tag: { id: 4, name: 'Zzz', slug: 'zzz' } }));
+        const { rerender } = renderForm({ editing });
+        const name = screen.getByRole('textbox', { name: 'Tên tag' });
+        await user.clear(name);
+        await user.type(name, 'Zzz');
+        await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
+        expect(await screen.findByRole('status')).toHaveTextContent('Đã lưu tag “Zzz”.');
+
+        rerender(
+            <NameSlugForm
+                endpoint="/admin/tags"
+                noun="tag"
+                nameMax={100}
+                slugMax={120}
+                namePlaceholder="Có điều hoà"
+                slugPlaceholder="co-dieu-hoa"
+                cancelHref="/admin/tag"
+                editing={null}
+            />,
+        );
+
+        expect(screen.getByRole('heading', { name: 'Sửa tag' })).toBeInTheDocument();
+        expect(screen.getByRole('status')).toHaveTextContent('Đã lưu tag “Zzz”.');
+        await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
     it('sends nothing when nothing changed', async () => {
         const user = userEvent.setup();
         renderForm({ editing });

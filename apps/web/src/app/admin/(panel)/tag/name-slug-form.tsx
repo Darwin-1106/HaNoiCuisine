@@ -43,6 +43,16 @@ export function NameSlugForm({
     const [name, setName] = useState(editing?.name ?? '');
     const [slug, setSlug] = useState(editing?.slug ?? '');
     const [slugTouched, setSlugTouched] = useState(editing !== null);
+    const [kept, setKept] = useState(editing);
+    const editingKey = editing ? `${editing.id}|${editing.name}|${editing.slug}` : '';
+    const [seenKey, setSeenKey] = useState(editingKey);
+    if (editingKey !== seenKey) {
+        setSeenKey(editingKey);
+        if (editing) {
+            setKept(editing);
+        }
+    }
+    const current = editing ?? kept;
     const [errors, setErrors] = useState<Errors>({});
     const [notice, setNotice] = useState<string | null>(null);
     const [info, setInfo] = useState<string | null>(null);
@@ -100,16 +110,17 @@ export function NameSlugForm({
         if (found.name || found.slug) {
             return;
         }
-        if (editing) {
-            const body = changedFields({ name: editing.name, slug: editing.slug }, values);
+        if (current) {
+            const body = changedFields({ name: current.name, slug: current.slug }, values);
             if (Object.keys(body).length === 0) {
                 setInfo('Chưa có thay đổi nào để lưu.');
                 return;
             }
-            const result = await mutation.run(`${endpoint}/${editing.id}`, 'PATCH', body);
+            const result = await mutation.run(`${endpoint}/${current.id}`, 'PATCH', body);
             if (result.ok) {
                 setName(values.name);
                 setSlug(values.slug);
+                setKept({ id: current.id, name: values.name, slug: values.slug });
                 setNotice(`Đã lưu ${noun} “${values.name}”.`);
             } else if (result.status === 409) {
                 setErrors({ slug: SLUG_TAKEN });
@@ -132,8 +143,8 @@ export function NameSlugForm({
 
     return (
         <FormCard
-            title={editing ? `Sửa ${noun}` : `Thêm ${noun}`}
-            description={editing ? `Đang sửa “${editing.name}”.` : undefined}
+            title={current ? `Sửa ${noun}` : `Thêm ${noun}`}
+            description={current ? `Đang sửa “${current.name}”.` : undefined}
             className="w-full lg:w-[392px] lg:shrink-0"
         >
             <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4" aria-busy={mutation.pending}>
@@ -161,7 +172,7 @@ export function NameSlugForm({
                     maxLength={slugMax}
                     autoComplete="off"
                     spellCheck={false}
-                    hint={editing ? 'Đổi slug sẽ đổi đường dẫn công khai.' : 'Tự tạo từ tên, có thể sửa.'}
+                    hint={current ? 'Đổi slug sẽ đổi đường dẫn công khai.' : 'Tự tạo từ tên, có thể sửa.'}
                     error={slugError}
                 />
                 <div className="flex flex-col gap-2.5">
@@ -170,9 +181,9 @@ export function NameSlugForm({
                         disabled={mutation.pending}
                         className={adminButton('primary', 'md', 'w-full')}
                     >
-                        {mutation.pending ? 'Đang lưu...' : editing ? 'Lưu thay đổi' : 'Lưu'}
+                        {mutation.pending ? 'Đang lưu...' : current ? 'Lưu thay đổi' : 'Lưu'}
                     </button>
-                    {editing ? (
+                    {current ? (
                         <Link href={cancelHref} className={adminButton('secondary', 'md', 'w-full')}>
                             Huỷ sửa
                         </Link>

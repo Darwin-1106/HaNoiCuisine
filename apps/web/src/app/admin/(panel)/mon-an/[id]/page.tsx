@@ -1,4 +1,5 @@
 // Admin edit-dish page: dish fields, season links with best months, tag links and usage counts from real data
+import { DeleteEntityButton } from '@/components/admin/delete-entity-button';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { adminButton } from '@/components/admin/button';
@@ -58,6 +59,15 @@ export default async function AdminEditDishPage({ params, searchParams }: Props)
                 <Link href={publicPath} className={adminButton('secondary')}>
                     Xem trang món
                 </Link>
+                <DeleteEntityButton
+                    apiPath={`/admin/dishes/${dish.id}`}
+                    listHref="/admin/mon-an"
+                    label="Xoá món"
+                    title="Xoá món ăn này?"
+                >
+                    <strong className="font-semibold text-ink">{dish.name}</strong> sẽ bị xoá vĩnh viễn, kèm liên kết
+                    với quán, mùa và tag. Món đang có công thức hoặc nằm trong lộ trình thì không xoá được.
+                </DeleteEntityButton>
             </AdminPageHeader>
             {created ? <Notice tone="success">Đã tạo món. Bây giờ bạn có thể gắn mùa ngon và tag.</Notice> : null}
             <EditLayout

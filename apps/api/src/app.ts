@@ -3,7 +3,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
-import { requireEnv } from './config/env.js';
+import { requireEnv, requireTrustProxyHops } from './config/env.js';
 import { articleRouter } from './modules/articles/routes/article.routes.js';
 import { authRouter } from './modules/auth/routes/auth.routes.js';
 import { dishRouter } from './modules/dishes/routes/dish.routes.js';
@@ -20,6 +20,7 @@ import { searchRouter } from './modules/search/routes/search.routes.js';
 
 export function createApp() {
     const app = express();
+    app.set('trust proxy', requireTrustProxyHops());
 
     const isProduction = process.env.NODE_ENV === 'production';
     app.use(
