@@ -1,4 +1,4 @@
-// Next.js config: Tailwind through Turbopack, next-intl, a same-origin /api proxy to the API server and security headers
+// Next.js config: standalone output, Tailwind through Turbopack, a same-origin /api proxy, i18n and security headers
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 import { requireOriginEnv } from './src/lib/env';
@@ -18,6 +18,7 @@ const HSTS = { key: 'Strict-Transport-Security', value: 'max-age=63072000; inclu
 
 const nextConfig: NextConfig = {
     poweredByHeader: false,
+    output: 'standalone',
     agentRules: false,
     experimental: {
         globalNotFound: true,

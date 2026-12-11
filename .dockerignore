@@ -1,0 +1,11 @@
+# Keep secrets, build output and local tooling out of Docker build contexts
+**/node_modules
+**/.next
+**/dist
+**/coverage
+**/.env*
+**/*.log
+.git
+.github
+docs
+docker-compose*.yml
