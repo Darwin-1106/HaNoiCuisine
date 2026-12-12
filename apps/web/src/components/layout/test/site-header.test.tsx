@@ -97,6 +97,46 @@ describe('SiteHeader', () => {
         );
     });
 
+    it('keeps the current query in the sign-in link so filters survive signing in', () => {
+        vi.mocked(useSearchParams).mockReturnValue(
+            new URLSearchParams('district=hoan-kiem&page=2') as unknown as ReturnType<typeof useSearchParams>,
+        );
+        renderWithIntl(<SiteHeader />);
+
+        expect(screen.getByRole('link', { name: 'Đăng nhập' })).toHaveAttribute(
+            'href',
+            '/dang-nhap?next=%2Fquan-an%3Fdistrict%3Dhoan-kiem%26page%3D2',
+        );
+    });
+
+    it('keeps the current query in the drawer sign-in link', async () => {
+        const user = userEvent.setup();
+        pathname.mockReturnValue('/tim-kiem');
+        vi.mocked(useSearchParams).mockReturnValue(
+            new URLSearchParams('q=pho') as unknown as ReturnType<typeof useSearchParams>,
+        );
+        renderWithIntl(<SiteHeader />);
+
+        await user.click(screen.getByRole('button', { name: 'Mở menu' }));
+
+        expect(
+            within(screen.getByRole('dialog', { name: 'Menu' })).getByRole('link', { name: 'Đăng nhập' }),
+        ).toHaveAttribute('href', '/dang-nhap?next=%2Ftim-kiem%3Fq%3Dpho');
+    });
+
+    it('keeps the English page and its query in the sign-in link', () => {
+        pathname.mockReturnValue('/tim-kiem');
+        vi.mocked(useSearchParams).mockReturnValue(
+            new URLSearchParams('q=pho') as unknown as ReturnType<typeof useSearchParams>,
+        );
+        renderWithIntl(<SiteHeader />, { locale: 'en' });
+
+        expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+            'href',
+            '/en/dang-nhap?next=%2Fen%2Ftim-kiem%3Fq%3Dpho',
+        );
+    });
+
     it('shows the account button with the name instead of sign-in when signed in', () => {
         renderWithIntl(<SiteHeader user={{ name: 'Lan', role: 'USER' }} />);
 

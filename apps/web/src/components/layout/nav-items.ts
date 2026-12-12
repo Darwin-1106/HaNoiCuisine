@@ -2,6 +2,7 @@
 import type { Locale } from 'next-intl';
 import { localizedPath } from '@/i18n/paths';
 import type { PublicUser } from '@/lib/api/types';
+import { safeNextPath } from '@/lib/safe-path';
 
 export const navItems = [
     { href: '/', key: 'home' },
@@ -29,9 +30,11 @@ export function isActive(pathname: string, href: string): boolean {
     return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function signInHref(pathname: string, locale: Locale): string {
+export function signInHref(pathname: string, locale: Locale, search = ''): string {
     if (pathname === '/' || pathname.startsWith(signInItem.href) || pathname.startsWith('/dang-ky')) {
         return signInItem.href;
     }
-    return `${signInItem.href}?next=${encodeURIComponent(localizedPath(pathname, locale))}`;
+    const path = localizedPath(pathname, locale);
+    const query = search && !search.startsWith('?') ? `?${search}` : search;
+    return `${signInItem.href}?next=${encodeURIComponent(safeNextPath(`${path}${query}`, path))}`;
 }
