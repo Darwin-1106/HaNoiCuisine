@@ -3,23 +3,15 @@
 
 import { X } from 'lucide-react';
 import NextLink from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { buttonClasses } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { LanguageSwitcher } from './language-switcher';
 import { Logo } from './logo';
-import {
-    adminItem,
-    favoritesItem,
-    isActive,
-    navItems,
-    searchItem,
-    signInHref,
-    signInItem,
-    type HeaderUser,
-} from './nav-items';
+import { adminItem, favoritesItem, isActive, navItems, searchItem, signInItem, type HeaderUser } from './nav-items';
+import { SignInLink } from './sign-in-link';
 import { useLogout } from './use-logout';
 
 type MenuDrawerProps = {
@@ -33,7 +25,6 @@ const FOCUSABLE = 'a[href], button:not([disabled])';
 
 export function MenuDrawer({ id, pathname, user, onClose }: MenuDrawerProps) {
     const t = useTranslations('layout');
-    const locale = useLocale();
     const panelRef = useRef<HTMLDivElement>(null);
     const closeRef = useRef<HTMLButtonElement>(null);
     const { logout, pending, error } = useLogout();
@@ -166,13 +157,13 @@ export function MenuDrawer({ id, pathname, user, onClose }: MenuDrawerProps) {
                             ) : null}
                         </>
                     ) : (
-                        <Link
-                            href={signInHref(pathname, locale)}
+                        <SignInLink
+                            pathname={pathname}
                             onClick={() => onClose(false)}
                             className={buttonClasses('primary', 'lg', 'w-full')}
                         >
                             {t(`nav.${signInItem.key}`)}
-                        </Link>
+                        </SignInLink>
                     )}
                 </div>
             </div>

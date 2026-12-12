@@ -2,14 +2,15 @@
 'use client';
 
 import { Menu, Search } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 import { buttonClasses } from '@/components/ui/button';
 import { Link, usePathname } from '@/i18n/navigation';
 import { LanguageSwitcher } from './language-switcher';
 import { Logo } from './logo';
 import { MenuDrawer } from './menu-drawer';
-import { isActive, navItems, searchItem, signInHref, signInItem, type HeaderUser } from './nav-items';
+import { isActive, navItems, searchItem, signInItem, type HeaderUser } from './nav-items';
+import { SignInLink } from './sign-in-link';
 import { UserMenu } from './user-menu';
 
 const iconButton =
@@ -17,7 +18,6 @@ const iconButton =
 
 export function SiteHeader({ user = null }: { user?: HeaderUser | null }) {
     const t = useTranslations('layout');
-    const locale = useLocale();
     const pathname = usePathname() ?? '/';
     const isHome = pathname === '/';
     const [open, setOpen] = useState(false);
@@ -89,9 +89,9 @@ export function SiteHeader({ user = null }: { user?: HeaderUser | null }) {
                         {user ? (
                             <UserMenu user={user} />
                         ) : (
-                            <Link href={signInHref(pathname, locale)} className={buttonClasses('secondary', 'md')}>
+                            <SignInLink pathname={pathname} className={buttonClasses('secondary', 'md')}>
                                 {t(`nav.${signInItem.key}`)}
-                            </Link>
+                            </SignInLink>
                         )}
                     </div>
                     <button
