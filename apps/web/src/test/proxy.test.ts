@@ -9,12 +9,19 @@ function run(path: string, headers: Record<string, string> = {}) {
 }
 
 describe('proxy matcher', () => {
-    it.each(['/', '/quan-an', '/quan-an/pho-thin', '/en', '/en/quan-an', '/vi/cam-nang', '/dang-nhap', '/apis-guide'])(
-        'runs on %s',
-        (url) => {
-            expect(unstable_doesMiddlewareMatch({ config, url })).toBe(true);
-        },
-    );
+    it.each([
+        '/',
+        '/quan-an',
+        '/quan-an/pho-thin',
+        '/en',
+        '/en/quan-an',
+        '/vi/cam-nang',
+        '/dang-nhap',
+        '/apis-guide',
+        '/icons',
+    ])('runs on %s', (url) => {
+        expect(unstable_doesMiddlewareMatch({ config, url })).toBe(true);
+    });
 
     it.each([
         '/api',
@@ -27,6 +34,7 @@ describe('proxy matcher', () => {
         '/_vercel/insights',
         '/robots.txt',
         '/sitemap.xml',
+        '/icon',
         '/favicon.ico',
         '/images/hoa-tiet-di-tich.webp',
     ])('skips %s', (url) => {
