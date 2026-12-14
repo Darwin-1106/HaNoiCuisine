@@ -77,7 +77,9 @@ export default async function ItineraryPage({ params }: Props) {
                             </Link>
                         </li>
                         <li aria-hidden="true">/</li>
-                        <li aria-current="page">{itinerary.title}</li>
+                        <li aria-current="page" lang={contentLang(locale)}>
+                            {itinerary.title}
+                        </li>
                     </ol>
                 </nav>
                 <p className="text-eyebrow font-medium text-ink-brand uppercase md:hidden">{t('detail.breadcrumb')}</p>

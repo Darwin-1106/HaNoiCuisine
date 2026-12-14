@@ -129,6 +129,17 @@ describe('ItinerariesPage', () => {
         expect(screen.getByRole('link', { name: 'Về trang đầu' })).toHaveAttribute('href', '/lo-trinh');
     });
 
+    it('does not mark the itinerary content with a lang attribute on Vietnamese pages', async () => {
+        await renderPage();
+
+        const featured = within(screen.getByRole('region', { name: oneDay.title }));
+        expect(featured.getByRole('heading', { level: 2, name: oneDay.title })).not.toHaveAttribute('lang');
+        for (const name of featured.getAllByText('Phở Thìn Lò Đúc')) {
+            expect(name).not.toHaveAttribute('lang');
+        }
+        expect(screen.getByRole('heading', { level: 3, name: 'Ăn vặt phố cổ' })).not.toHaveAttribute('lang');
+    });
+
     it('describes the page in Vietnamese with a canonical url', async () => {
         const metadata = await generateMetadata({ params: Promise.resolve({ locale: 'vi' }) });
 
@@ -165,6 +176,20 @@ describe('ItinerariesPage in English', () => {
             '/en/lo-trinh/an-vat-pho-co',
         );
         expect(others.getByText('5 stops')).toBeInTheDocument();
+    });
+
+    it('marks the Vietnamese itinerary content with lang="vi" but not the English labels', async () => {
+        await renderPage({}, 'en');
+
+        const featured = within(screen.getByRole('region', { name: oneDay.title }));
+        expect(featured.getByRole('heading', { level: 2, name: oneDay.title })).toHaveAttribute('lang', 'vi');
+        expect(featured.getByText('Lộ trình ăn uống từ sáng đến tối.')).toHaveAttribute('lang', 'vi');
+        expect(featured.getByText('Phở Thìn Lò Đúc')).toHaveAttribute('lang', 'vi');
+        expect(featured.getByText('Tự chọn một quán bún chả.')).toHaveAttribute('lang', 'vi');
+        expect(featured.getByText('Featured itinerary')).not.toHaveAttribute('lang');
+        expect(featured.getByText('Morning · 7:00')).not.toHaveAttribute('lang');
+        expect(screen.getByRole('heading', { level: 3, name: 'Ăn vặt phố cổ' })).toHaveAttribute('lang', 'vi');
+        expect(screen.getByText('5 stops')).not.toHaveAttribute('lang');
     });
 
     it('uses the singular for one stop and English empty states', async () => {

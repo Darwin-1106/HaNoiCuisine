@@ -117,6 +117,17 @@ describe('ItineraryPage', () => {
         expect(fourth.queryByText(/Địa chỉ/)).not.toBeInTheDocument();
     });
 
+    it('does not mark the stop content with a lang attribute on Vietnamese pages', async () => {
+        await renderPage();
+
+        const crumbs = within(screen.getByRole('navigation', { name: 'Đường dẫn' }));
+        expect(crumbs.getByText(oneDay.title)).not.toHaveAttribute('lang');
+        const stops = within(screen.getByRole('region', { name: 'Các điểm dừng' })).getAllByRole('listitem');
+        expect(within(stops[0]).getByRole('heading', { level: 3 })).not.toHaveAttribute('lang');
+        expect(within(stops[0]).getByText('13 Lò Đúc, Hai Bà Trưng')).not.toHaveAttribute('lang');
+        expect(within(stops[2]).getByText('Gọi thêm nem cua bể.')).not.toHaveAttribute('lang');
+    });
+
     it('shows only the note for a stop with neither restaurant nor dish', async () => {
         await renderPage();
 
@@ -237,6 +248,30 @@ describe('ItineraryPage in English', () => {
 
         expect(screen.getByRole('region', { name: 'Itinerary map' })).toBeInTheDocument();
         expect(screen.getByText('3 stops have no location on the map yet.')).toBeInTheDocument();
+    });
+
+    it('marks the Vietnamese stop content with lang="vi" but not the English labels', async () => {
+        await renderPage(oneDay.slug, 'en');
+
+        const crumbs = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));
+        expect(crumbs.getByText(oneDay.title)).toHaveAttribute('lang', 'vi');
+        expect(crumbs.getByRole('link', { name: 'Itineraries' })).not.toHaveAttribute('lang');
+
+        const stops = within(screen.getByRole('region', { name: 'Stops' })).getAllByRole('listitem');
+        const first = within(stops[0]);
+        expect(first.getByRole('heading', { level: 3, name: 'Phở Thìn Lò Đúc' })).toHaveAttribute('lang', 'vi');
+        expect(first.getByText('13 Lò Đúc, Hai Bà Trưng')).toHaveAttribute('lang', 'vi');
+        expect(first.getByText('Bắt đầu ngày mới bằng tô phở nóng.')).toHaveAttribute('lang', 'vi');
+        expect(first.getByText('Morning · 7:00', { selector: 'p' })).not.toHaveAttribute('lang');
+
+        expect(within(stops[1]).getByText('Tự chọn một quán bún chả.')).toHaveAttribute('lang', 'vi');
+
+        const third = within(stops[2]);
+        expect(third.getByRole('link', { name: 'Bún chả' })).toHaveAttribute('lang', 'vi');
+        expect(third.getByText(/What to order:/)).not.toHaveAttribute('lang');
+
+        const fourth = within(stops[3]);
+        expect(fourth.getByRole('heading', { level: 3, name: 'Kem Tràng Tiền' })).toHaveAttribute('lang', 'vi');
     });
 
     it('says so in English when the itinerary has no stops', async () => {
