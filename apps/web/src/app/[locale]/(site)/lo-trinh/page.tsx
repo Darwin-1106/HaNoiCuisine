@@ -9,6 +9,7 @@ import { Container } from '@/components/ui/container';
 import { PageHeader } from '@/components/ui/page-header';
 import { Pagination } from '@/components/ui/pagination';
 import { EmptyState } from '@/components/ui/states';
+import { contentLang } from '@/i18n/content';
 import { resolveLocale, type LocaleParams } from '@/i18n/locale';
 import { Link } from '@/i18n/navigation';
 import { getItinerary, listItineraries } from '@/lib/api/public';
@@ -39,6 +40,7 @@ function FeaturedItinerary({ summary, detail }: { summary: ItinerarySummary; det
     const locale = useLocale();
     const range = detail ? timeRange(detail.stops) : null;
     const stopCount = detail ? detail.stops.length : summary.stopCount;
+    const lang = contentLang(locale);
 
     return (
         <section
@@ -47,11 +49,13 @@ function FeaturedItinerary({ summary, detail }: { summary: ItinerarySummary; det
         >
             <div className="flex flex-col items-start gap-4">
                 <p className="text-eyebrow font-medium text-ink-brand uppercase">{t('list.featured')}</p>
-                <h2 id="lo-trinh-noi-bat" className="font-serif text-heading-s text-ink">
+                <h2 id="lo-trinh-noi-bat" lang={lang} className="font-serif text-heading-s text-ink">
                     {summary.title}
                 </h2>
                 {summary.description ? (
-                    <p className="text-base/[26px] text-ink-secondary">{summary.description}</p>
+                    <p lang={lang} className="text-base/[26px] text-ink-secondary">
+                        {summary.description}
+                    </p>
                 ) : null}
                 <ul className="flex flex-wrap gap-2 md:gap-3">
                     <StatPill icon={Route} label={t('stats.stopsLabel')}>
@@ -85,7 +89,9 @@ function FeaturedItinerary({ summary, detail }: { summary: ItinerarySummary; det
                                         {stopWhen(stop, locale)}
                                     </span>
                                     {name ? (
-                                        <span className="truncate font-serif text-title text-ink">{name}</span>
+                                        <span lang={lang} className="truncate font-serif text-title text-ink">
+                                            {name}
+                                        </span>
                                     ) : null}
                                 </span>
                             </li>
@@ -99,10 +105,11 @@ function FeaturedItinerary({ summary, detail }: { summary: ItinerarySummary; det
 
 function ItineraryCard({ itinerary }: { itinerary: ItinerarySummary }) {
     const t = useTranslations('itineraries.stats');
+    const locale = useLocale();
 
     return (
         <li className="relative flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5 shadow-card md:p-6">
-            <h3 className="font-serif text-subheading text-ink">
+            <h3 lang={contentLang(locale)} className="font-serif text-subheading text-ink">
                 <Link href={itineraryHref(itinerary.slug)} className={titleLink}>
                     {itinerary.title}
                 </Link>

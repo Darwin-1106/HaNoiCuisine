@@ -2,6 +2,7 @@
 import { MapPin } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { FoodImage } from '@/components/ui/food-image';
+import { contentLang } from '@/i18n/content';
 import { Link } from '@/i18n/navigation';
 import type { ItineraryStop } from '@/lib/api/types';
 import { formatStartTime, slotLabel, stopAddress, stopWhen } from '../_lib/itinerary';
@@ -25,6 +26,7 @@ function StopCard({ stop, number }: { stop: ItineraryStop; number: number }) {
     const locale = useLocale();
     const { restaurant, dish, note } = stop;
     const title = restaurant?.name ?? dish?.name;
+    const lang = contentLang(locale);
 
     return (
         <div className="flex flex-1 gap-3 rounded-2xl border border-line bg-surface p-3 shadow-card md:gap-4 md:p-4">
@@ -34,13 +36,19 @@ function StopCard({ stop, number }: { stop: ItineraryStop; number: number }) {
             <div className="flex min-w-0 flex-1 flex-col gap-1 md:gap-1.5">
                 <p className="text-eyebrow font-medium text-ink-brand uppercase md:sr-only">{stopWhen(stop, locale)}</p>
                 {restaurant ? (
-                    <h3 className="font-serif text-[17px]/[22px] text-ink md:font-sans md:text-lg/[26px] md:font-semibold">
+                    <h3
+                        lang={lang}
+                        className="font-serif text-[17px]/[22px] text-ink md:font-sans md:text-lg/[26px] md:font-semibold"
+                    >
                         <Link href={`/quan-an/${encodeURIComponent(restaurant.slug)}`} className={linkClass}>
                             {restaurant.name}
                         </Link>
                     </h3>
                 ) : dish ? (
-                    <h3 className="font-serif text-[17px]/[22px] text-ink md:font-sans md:text-lg/[26px] md:font-semibold">
+                    <h3
+                        lang={lang}
+                        className="font-serif text-[17px]/[22px] text-ink md:font-sans md:text-lg/[26px] md:font-semibold"
+                    >
                         <Link href={`/mon-an/${encodeURIComponent(dish.slug)}`} className={linkClass}>
                             {dish.name}
                         </Link>
@@ -51,20 +59,26 @@ function StopCard({ stop, number }: { stop: ItineraryStop; number: number }) {
                         <MapPin aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 md:mt-1 md:size-4" />
                         <span>
                             <span className="sr-only">{t('address')}</span>
-                            {stopAddress(restaurant)}
+                            <span lang={lang}>{stopAddress(restaurant)}</span>
                         </span>
                     </p>
                 ) : null}
                 {restaurant && dish ? (
                     <p className="text-xs font-medium tracking-[0.2px] text-ink-brand md:text-sm/[22px] md:font-normal md:tracking-normal">
                         {t('recommended')}{' '}
-                        <Link href={`/mon-an/${encodeURIComponent(dish.slug)}`} className={`${linkClass} underline`}>
+                        <Link
+                            href={`/mon-an/${encodeURIComponent(dish.slug)}`}
+                            lang={lang}
+                            className={`${linkClass} underline`}
+                        >
                             {dish.name}
                         </Link>
                     </p>
                 ) : null}
                 {note ? (
-                    <p className={title ? 'text-sm/[22px] text-ink' : 'text-base/[26px] text-ink'}>{note}</p>
+                    <p lang={lang} className={title ? 'text-sm/[22px] text-ink' : 'text-base/[26px] text-ink'}>
+                        {note}
+                    </p>
                 ) : null}
             </div>
             {title ? (
