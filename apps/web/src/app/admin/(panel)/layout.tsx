@@ -1,4 +1,5 @@
-// Admin panel layout: requires a signed-in admin, otherwise redirects to sign-in or shows a calm 403
+// Admin panel layout: requires a signed-in admin, otherwise redirects to sign-in (back to the requested page) or shows a calm 403
+import { headers } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -8,13 +9,15 @@ import { AdminLogo } from '@/components/admin/logo';
 import { PatternBackground } from '@/components/ui/pattern-background';
 import { adminSignInPath } from '@/lib/api/admin';
 import { getCurrentUser } from '@/lib/auth';
+import { ADMIN_PATH_HEADER, adminNextPath } from '../dang-nhap/next-path';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminPanelLayout({ children }: Readonly<{ children: ReactNode }>) {
     const user = await getCurrentUser();
     if (!user) {
-        redirect(adminSignInPath('/admin'));
+        const requested = (await headers()).get(ADMIN_PATH_HEADER);
+        redirect(adminSignInPath(adminNextPath(requested)));
     }
     if (user.role !== 'ADMIN') {
         return (

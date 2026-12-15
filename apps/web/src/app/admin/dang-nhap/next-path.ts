@@ -2,6 +2,7 @@
 import { safeNextPath } from '@/lib/safe-path';
 
 export const ADMIN_HOME = '/admin';
+export const ADMIN_PATH_HEADER = 'x-admin-path';
 
 export function adminNextPath(value: string | string[] | undefined | null): string {
     const path = safeNextPath(value, ADMIN_HOME);
