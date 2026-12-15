@@ -7,6 +7,12 @@ import AdminPanelLayout, { dynamic } from '../layout';
 
 vi.mock('@/lib/auth', () => ({ getCurrentUser: vi.fn() }));
 
+const requestHeaders = new Headers();
+
+vi.mock('next/headers', () => ({
+    headers: async () => requestHeaders,
+}));
+
 const redirect = vi.fn((url: string) => {
     throw new Error(`NEXT_REDIRECT ${url}`);
 });
@@ -20,6 +26,7 @@ vi.mock('next/navigation', () => ({
 const admin: PublicUser = { id: 1, email: 'admin@vidu.test', name: 'Lan Quản Trị', role: 'ADMIN' };
 
 beforeEach(() => {
+    requestHeaders.delete('x-admin-path');
     redirect.mockImplementation((url: string) => {
         throw new Error(`NEXT_REDIRECT ${url}`);
     });
@@ -38,6 +45,28 @@ describe('AdminPanelLayout', () => {
         );
         expect(redirect).toHaveBeenCalledWith('/admin/dang-nhap?next=%2Fadmin');
     });
+
+    it('sends a signed-out visitor back to the requested admin page and query after sign-in', async () => {
+        vi.mocked(getCurrentUser).mockResolvedValue(null);
+        requestHeaders.set('x-admin-path', '/admin/mon-an?q=pho&page=2');
+
+        await expect(AdminPanelLayout({ children: <p>Bí mật</p> })).rejects.toThrow(
+            'NEXT_REDIRECT /admin/dang-nhap?next=%2Fadmin%2Fmon-an%3Fq%3Dpho%26page%3D2',
+        );
+    });
+
+    it.each(['https://evil.example/admin', '//evil.example/admin', '/quan-an', '/admin/dang-nhap?next=/admin', ''])(
+        'falls back to the admin home for the unsafe requested path %j',
+        async (path) => {
+            vi.mocked(getCurrentUser).mockResolvedValue(null);
+            requestHeaders.set('x-admin-path', path);
+
+            await expect(AdminPanelLayout({ children: <p>Bí mật</p> })).rejects.toThrow(
+                'NEXT_REDIRECT /admin/dang-nhap?next=%2Fadmin',
+            );
+            expect(redirect).toHaveBeenLastCalledWith('/admin/dang-nhap?next=%2Fadmin');
+        },
+    );
 
     it('shows a 403 message with a link home to a signed-in non-admin, without the panel content', async () => {
         vi.mocked(getCurrentUser).mockResolvedValue({ ...admin, role: 'USER', name: 'Khách' });

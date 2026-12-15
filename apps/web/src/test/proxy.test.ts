@@ -1,4 +1,4 @@
-// Locale proxy tests: runs on public pages only, keeps Vietnamese URLs, serves /en, redirects /vi and never detects
+// Request proxy tests: keeps Vietnamese URLs, serves /en, redirects /vi, never detects, and passes the admin path to the guard
 import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server';
 import { NextRequest } from 'next/server';
 import { describe, expect, it } from 'vitest';
@@ -19,6 +19,9 @@ describe('proxy matcher', () => {
         '/dang-nhap',
         '/apis-guide',
         '/icons',
+        '/admin',
+        '/admin/dang-nhap',
+        '/admin/quan-an/1',
     ])('runs on %s', (url) => {
         expect(unstable_doesMiddlewareMatch({ config, url })).toBe(true);
     });
@@ -26,9 +29,6 @@ describe('proxy matcher', () => {
     it.each([
         '/api',
         '/api/restaurants',
-        '/admin',
-        '/admin/dang-nhap',
-        '/admin/quan-an/1',
         '/_next/static/chunk.js',
         '/_next/image',
         '/_vercel/insights',
@@ -75,5 +75,30 @@ describe('proxy', () => {
         expect(response.headers.get('location')).toBeNull();
         expect(response.headers.get('x-middleware-rewrite')).toBe('http://localhost:3000/vi');
         expect(response.headers.get('set-cookie')).toBeNull();
+    });
+});
+
+describe('proxy on admin pages', () => {
+    it('passes the requested admin path and query to the guard without locale routing', () => {
+        const response = run('/admin/mon-an?q=pho&page=2');
+
+        expect(response.headers.get('location')).toBeNull();
+        expect(response.headers.get('x-middleware-rewrite')).toBeNull();
+        expect(response.headers.get('x-middleware-next')).toBe('1');
+        expect(response.headers.get('x-middleware-request-x-admin-path')).toBe('/admin/mon-an?q=pho&page=2');
+        expect(response.headers.get('x-middleware-request-x-next-intl-locale')).toBeNull();
+    });
+
+    it('replaces an admin path header sent by the client', () => {
+        const response = run('/admin', { 'x-admin-path': 'https://evil.example/admin' });
+
+        expect(response.headers.get('x-middleware-request-x-admin-path')).toBe('/admin');
+    });
+
+    it('keeps locale routing for public paths that only start with admin', () => {
+        const response = run('/administrator');
+
+        expect(response.headers.get('x-middleware-request-x-admin-path')).toBeNull();
+        expect(response.headers.get('x-middleware-rewrite')).toBe('http://localhost:3000/vi/administrator');
     });
 });
