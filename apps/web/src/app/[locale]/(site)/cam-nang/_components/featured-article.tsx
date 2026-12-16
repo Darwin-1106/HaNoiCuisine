@@ -1,8 +1,9 @@
 // Featured newest article: wide image beside the text on desktop, a stacked card on mobile
 import { ArrowRight } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { buttonClasses } from '@/components/ui/button';
 import { FoodImage } from '@/components/ui/food-image';
+import { contentLang } from '@/i18n/content';
 import { Link } from '@/i18n/navigation';
 import type { ArticleSummary } from '@/lib/api/types';
 import { articleHref } from '../_lib/article-format';
@@ -10,6 +11,7 @@ import { ArticleMeta } from './article-meta';
 
 export function FeaturedArticle({ article }: { article: ArticleSummary }) {
     const t = useTranslations('articles.featured');
+    const lang = contentLang(useLocale());
 
     return (
         <article
@@ -29,12 +31,15 @@ export function FeaturedArticle({ article }: { article: ArticleSummary }) {
                 <ArticleMeta publishedAt={article.publishedAt} author={article.author} label={t('label')} />
                 <h2
                     id="bai-noi-bat"
+                    lang={lang}
                     className="font-serif text-[22px]/[29px] text-ink md:text-heading-s xl:text-heading"
                 >
                     {article.title}
                 </h2>
                 {article.summary ? (
-                    <p className="hidden text-base/[26px] text-ink-secondary md:block">{article.summary}</p>
+                    <p lang={lang} className="hidden text-base/[26px] text-ink-secondary md:block">
+                        {article.summary}
+                    </p>
                 ) : null}
                 <Link
                     href={articleHref(article.slug)}

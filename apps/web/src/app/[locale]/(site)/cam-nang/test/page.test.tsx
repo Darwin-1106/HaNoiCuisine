@@ -80,6 +80,14 @@ describe('ArticlesPage', () => {
         expect(within(list).queryByText(tips.summary as string)).not.toBeInTheDocument();
     });
 
+    it('does not mark the featured article content with a lang attribute on Vietnamese pages', async () => {
+        await renderPage();
+
+        const featured = within(screen.getByRole('article', { name: autumn.title }));
+        expect(featured.getByRole('heading', { level: 2, name: autumn.title })).not.toHaveAttribute('lang');
+        expect(featured.getByText(autumn.summary as string)).not.toHaveAttribute('lang');
+    });
+
     it('passes a trimmed search query and page to the API and shows results without a featured article', async () => {
         vi.mocked(listArticles).mockResolvedValue(page([tips], { total: 14, page: 2 }));
 
@@ -189,6 +197,16 @@ describe('ArticlesPage in English', () => {
         );
         expect(screen.getByRole('search')).toHaveAttribute('action', '/en/cam-nang');
         expect(screen.getByRole('button', { name: 'Search' })).toBeInTheDocument();
+    });
+
+    it('marks the Vietnamese featured article content with lang="vi" but not the English labels', async () => {
+        await renderPage({}, 'en');
+
+        const featured = within(screen.getByRole('article', { name: autumn.title }));
+        expect(featured.getByRole('heading', { level: 2, name: autumn.title })).toHaveAttribute('lang', 'vi');
+        expect(featured.getByText(autumn.summary as string)).toHaveAttribute('lang', 'vi');
+        expect(featured.getByText(/Featured/)).not.toHaveAttribute('lang');
+        expect(featured.getByRole('link', { name: `Read article: ${autumn.title}` })).not.toHaveAttribute('lang');
     });
 
     it('counts results with English plurals and links back to the English list', async () => {
