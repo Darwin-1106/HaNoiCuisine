@@ -2,11 +2,12 @@
 'use client';
 
 import { HeartOff, MapPin } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { buttonClasses } from '@/components/ui/button';
 import { FoodImage } from '@/components/ui/food-image';
+import { contentLang } from '@/i18n/content';
 import { Link } from '@/i18n/navigation';
 import { apiFetch } from '@/lib/api/client';
 import type { FavoriteItem } from '@/lib/api/types';
@@ -20,6 +21,7 @@ function itemsKey(items: FavoriteItem[]): string {
 
 export function FavoriteList({ items }: { items: FavoriteItem[] }) {
     const t = useTranslations('favorites.list');
+    const lang = contentLang(useLocale());
     const router = useRouter();
     const [removed, setRemoved] = useState<string[]>([]);
     const [syncedKey, setSyncedKey] = useState(itemsKey(items));
@@ -78,7 +80,7 @@ export function FavoriteList({ items }: { items: FavoriteItem[] }) {
                                 sizes="(min-width: 1024px) 384px, (min-width: 640px) 50vw, 100vw"
                             />
                             <div className="flex flex-1 flex-col gap-2 px-6 py-4">
-                                <h2 className="text-lg/[26px] font-semibold text-ink">
+                                <h2 lang={lang} className="text-lg/[26px] font-semibold text-ink">
                                     <Link
                                         href={`/quan-an/${encodeURIComponent(item.slug)}`}
                                         className="after:absolute after:inset-0 hover:text-ink-brand focus-visible:outline-none"
@@ -90,7 +92,7 @@ export function FavoriteList({ items }: { items: FavoriteItem[] }) {
                                     <MapPin aria-hidden="true" size={16} className="mt-[3px] shrink-0 text-ink-brand" />
                                     <span>
                                         <span className="sr-only">{t('address')}</span>
-                                        {item.address}
+                                        <span lang={lang}>{item.address}</span>
                                     </span>
                                 </p>
                                 <div className="mt-auto pt-2">
