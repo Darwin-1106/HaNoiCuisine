@@ -1,4 +1,4 @@
-// Favorite list tests: remove with DELETE then refresh, failures keep the card, expired session prompt and English UI
+// Favorite list tests: remove with DELETE then refresh, failures keep the card, expired session prompt, content language and English UI
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useRouter } from 'next/navigation';
@@ -74,6 +74,13 @@ describe('FavoriteList', () => {
         expect(cards()).toHaveLength(2);
     });
 
+    it('does not mark restaurant names and addresses as Vietnamese on Vietnamese pages', () => {
+        renderWithIntl(<FavoriteList items={items} />);
+
+        expect(screen.getByRole('heading', { level: 2, name: 'Phở Thìn Lò Đúc' })).not.toHaveAttribute('lang');
+        expect(screen.getByText('13 Lò Đúc')).not.toHaveAttribute('lang');
+    });
+
     it('shows the server list again after a refresh', async () => {
         vi.mocked(apiFetch).mockResolvedValue(undefined);
         const user = userEvent.setup();
@@ -105,6 +112,17 @@ describe('FavoriteList in English', () => {
             'href',
             '/en/quan-an/bun-cha-huong-lien',
         );
+    });
+
+    it('marks restaurant names and addresses as Vietnamese but not the UI labels', () => {
+        renderWithIntl(<FavoriteList items={items} />, { locale: 'en' });
+
+        expect(screen.getByRole('heading', { level: 2, name: 'Phở Thìn Lò Đúc' })).toHaveAttribute('lang', 'vi');
+        expect(screen.getByRole('heading', { level: 2, name: 'Bún chả Hương Liên' })).toHaveAttribute('lang', 'vi');
+        expect(screen.getByText('13 Lò Đúc')).toHaveAttribute('lang', 'vi');
+        expect(screen.getByText('24 Lê Văn Hưu')).toHaveAttribute('lang', 'vi');
+        expect(screen.getByRole('button', { name: 'Remove Phở Thìn Lò Đúc' })).not.toHaveAttribute('lang');
+        expect(screen.getByRole('button', { name: 'Remove Phở Thìn Lò Đúc' }).closest('[lang]')).toBeNull();
     });
 
     it('shows English errors and the English sign-in link', async () => {
