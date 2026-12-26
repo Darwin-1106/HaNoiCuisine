@@ -33,7 +33,7 @@ export function FavoriteList({ items }: { items: FavoriteItem[] }) {
     const incomingKey = itemsKey(items);
     if (incomingKey !== syncedKey) {
         setSyncedKey(incomingKey);
-        setRemoved([]);
+        setRemoved((current) => current.filter((slug) => items.some((item) => item.slug === slug)));
     }
 
     const remove = async (item: FavoriteItem) => {
