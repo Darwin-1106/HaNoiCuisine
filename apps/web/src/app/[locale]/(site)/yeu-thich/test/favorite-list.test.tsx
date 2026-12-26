@@ -92,6 +92,28 @@ describe('FavoriteList', () => {
         expect(cards()).toHaveLength(2);
         expect(screen.getByRole('link', { name: 'Chả cá' })).toHaveAttribute('href', '/quan-an/cha-ca-la-vong');
     });
+
+    it('keeps a second removed card hidden when the refresh from the first removal arrives', async () => {
+        vi.mocked(apiFetch).mockResolvedValue(undefined);
+        const user = userEvent.setup();
+        const { rerender } = renderWithIntl(<FavoriteList items={items} />);
+        await user.click(screen.getByRole('button', { name: 'Bỏ lưu Phở Thìn Lò Đúc' }));
+        await user.click(screen.getByRole('button', { name: 'Bỏ lưu Bún chả Hương Liên' }));
+        expect(cards()).toHaveLength(0);
+
+        rerender(<FavoriteList items={[items[1]]} />);
+
+        expect(cards()).toHaveLength(0);
+        expect(screen.queryByRole('link', { name: 'Bún chả Hương Liên' })).not.toBeInTheDocument();
+
+        rerender(<FavoriteList items={[]} />);
+        rerender(<FavoriteList items={[items[0]]} />);
+
+        expect(screen.getByRole('link', { name: 'Phở Thìn Lò Đúc' })).toHaveAttribute(
+            'href',
+            '/quan-an/pho-thin-lo-duc',
+        );
+    });
 });
 
 describe('FavoriteList in English', () => {
@@ -140,5 +162,20 @@ describe('FavoriteList in English', () => {
             'href',
             '/en/dang-nhap?next=%2Fen%2Fyeu-thich',
         );
+    });
+
+    it('keeps a second removed card hidden on English pages when an earlier refresh arrives', async () => {
+        vi.mocked(apiFetch).mockResolvedValue(undefined);
+        const user = userEvent.setup();
+        const { rerender } = renderWithIntl(<FavoriteList items={items} />, { locale: 'en' });
+        await user.click(screen.getByRole('button', { name: 'Remove Phở Thìn Lò Đúc' }));
+        await user.click(screen.getByRole('button', { name: 'Remove Bún chả Hương Liên' }));
+
+        rerender(<FavoriteList items={[items[1]]} />);
+
+        expect(within(screen.getByRole('list', { name: 'Saved restaurants' })).queryAllByRole('listitem')).toHaveLength(
+            0,
+        );
+        expect(screen.getByRole('status')).toHaveTextContent('Removed Bún chả Hương Liên.');
     });
 });
