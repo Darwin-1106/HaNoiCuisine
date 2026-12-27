@@ -1,4 +1,4 @@
-// Restaurant detail page tests: facts, signature dishes, rating summary, reviews, metadata, notFound and English UI
+// Restaurant detail page tests: facts, signature dishes, rating summary, reviews, metadata, notFound, content language and English UI
 import { screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getRestaurant } from '@/lib/api/public';
@@ -69,6 +69,8 @@ describe('RestaurantPage', () => {
         const info = within(screen.getByRole('complementary', { name: 'Thông tin quán' }));
         expect(info.getByText('13 Lò Đúc, Hai Bà Trưng')).toBeInTheDocument();
         expect(info.getByText('06:00 - 21:00')).toBeInTheDocument();
+        expect(info.getByText('13 Lò Đúc, Hai Bà Trưng')).not.toHaveAttribute('lang');
+        expect(info.getByText('06:00 - 21:00')).not.toHaveAttribute('lang');
         expect(info.getByText('50.000đ – 80.000đ / người')).toBeInTheDocument();
         expect(info.getByRole('link', { name: '024 3821 2709' })).toHaveAttribute('href', 'tel:02438212709');
         const directions = info.getByRole('link', { name: /Chỉ đường/ });
@@ -257,8 +259,14 @@ describe('RestaurantPage in English', () => {
         expect(info.getByText('Address')).toBeInTheDocument();
         expect(info.getByText('Opening hours')).toBeInTheDocument();
         expect(info.getByText('Phone')).toBeInTheDocument();
+        expect(info.getByText('13 Lò Đúc, Hai Bà Trưng')).toHaveAttribute('lang', 'vi');
+        expect(info.getByText('06:00 - 21:00')).toHaveAttribute('lang', 'vi');
+        expect(info.getByText('Address').closest('[lang]')).toBeNull();
+        expect(info.getByText('Opening hours').closest('[lang]')).toBeNull();
         expect(info.getByRole('link', { name: '024 3821 2709' })).toHaveAttribute('href', 'tel:02438212709');
+        expect(info.getByRole('link', { name: '024 3821 2709' }).closest('[lang]')).toBeNull();
         expect(info.getByText('50,000 VND – 80,000 VND per person')).toBeInTheDocument();
+        expect(info.getByText('50,000 VND – 80,000 VND per person')).not.toHaveAttribute('lang');
         expect(
             info.getByRole('link', { name: /^Directions\s?\(opens Google Maps in a new tab\)$/ }),
         ).toBeInTheDocument();
