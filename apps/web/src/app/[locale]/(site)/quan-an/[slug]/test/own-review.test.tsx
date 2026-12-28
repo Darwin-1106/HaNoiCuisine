@@ -333,6 +333,35 @@ describe('OwnReview with a review', () => {
         await waitFor(() => expect(refresh).toHaveBeenCalled());
     });
 
+    it('switches back to the create state with the API message when the review was deleted elsewhere', async () => {
+        vi.mocked(apiFetch).mockRejectedValue(new ApiError(404, 'Không tìm thấy đánh giá'));
+        const { user } = setup(mine);
+        await user.click(screen.getByRole('button', { name: 'Sửa' }));
+        await user.click(screen.getByRole('radio', { name: '2 sao' }));
+
+        await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
+
+        expect(await screen.findByRole('button', { name: 'Viết đánh giá' })).toHaveFocus();
+        expect(screen.queryByRole('form')).not.toBeInTheDocument();
+        expect(screen.queryByRole('region', { name: 'Đánh giá của bạn' })).not.toBeInTheDocument();
+        expect(screen.getByRole('alert')).toHaveTextContent('Không tìm thấy đánh giá');
+        expect(screen.getByRole('status')).toBeEmptyDOMElement();
+        await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+    });
+
+    it('keeps the edit form and shows the message when saving fails for another reason', async () => {
+        vi.mocked(apiFetch).mockRejectedValue(new ApiError(500, 'Lỗi máy chủ'));
+        const { user } = setup(mine);
+        await user.click(screen.getByRole('button', { name: 'Sửa' }));
+        await user.click(screen.getByRole('radio', { name: '2 sao' }));
+
+        await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
+
+        const form = screen.getByRole('form', { name: 'Sửa đánh giá' });
+        await waitFor(() => expect(within(form).getByRole('alert')).toHaveTextContent('Lỗi máy chủ'));
+        expect(refresh).not.toHaveBeenCalled();
+    });
+
     it('keeps the review and shows the message when delete fails', async () => {
         vi.mocked(apiFetch).mockRejectedValue(new ApiError(500, 'Lỗi máy chủ'));
         const { user } = setup(mine);
@@ -494,6 +523,20 @@ describe('OwnReview in English', () => {
             ),
         );
         expect(screen.queryByText(/Không tìm thấy quán/)).not.toBeInTheDocument();
+    });
+
+    it('returns to the English create state when the edited review was deleted elsewhere', async () => {
+        vi.mocked(apiFetch).mockRejectedValue(new ApiError(404, 'Không tìm thấy đánh giá'));
+        const { user } = setupEnglish(mine);
+        await user.click(screen.getByRole('button', { name: 'Edit' }));
+        await user.click(screen.getByRole('radio', { name: '2 stars' }));
+
+        await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+        expect(await screen.findByRole('button', { name: 'Write a review' })).toHaveFocus();
+        expect(screen.queryByRole('form')).not.toBeInTheDocument();
+        expect(screen.getByRole('alert')).toHaveTextContent("This item couldn't be found. It may have been removed.");
+        expect(screen.queryByText(/Không tìm thấy đánh giá/)).not.toBeInTheDocument();
     });
 
     it('links to the English sign-in page with the English page as next', async () => {
