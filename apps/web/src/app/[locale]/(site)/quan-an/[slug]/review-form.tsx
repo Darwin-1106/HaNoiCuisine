@@ -18,7 +18,10 @@ type FieldErrors = { rating?: string; comment?: string };
 type ErrorMessages = { rating: string; comment: string };
 
 export type ReviewFormResult =
-    { kind: 'created'; review: Review } | { kind: 'updated'; review: Review } | { kind: 'conflict' };
+    | { kind: 'created'; review: Review }
+    | { kind: 'updated'; review: Review }
+    | { kind: 'conflict' }
+    | { kind: 'missing'; problem: Problem };
 
 type ReviewFormProps = {
     slug: string;
@@ -115,6 +118,10 @@ export function ReviewForm({ slug, path, initial, onDone, onCancel }: ReviewForm
             setPending(false);
             if (error instanceof ApiError && error.status === 409 && !initial) {
                 onDone({ kind: 'conflict' });
+                return;
+            }
+            if (error instanceof ApiError && error.status === 404 && initial) {
+                onDone({ kind: 'missing', problem: toProblem(error) });
                 return;
             }
             if (error instanceof ApiError && error.status === 400) {

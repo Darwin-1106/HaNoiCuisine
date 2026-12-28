@@ -86,6 +86,13 @@ export function OwnReview({ slug, path, initialReview }: OwnReviewProps) {
             void loadExisting();
             return;
         }
+        if (result.kind === 'missing') {
+            setReview(null);
+            setProblem(result.problem);
+            close();
+            void refresh();
+            return;
+        }
         setReview(result.review);
         setNotice(result.kind === 'created' ? t('created') : t('updated'));
         close();
