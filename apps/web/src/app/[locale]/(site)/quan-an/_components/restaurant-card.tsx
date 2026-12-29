@@ -15,6 +15,7 @@ export function signatureDish(restaurant: Pick<RestaurantListItem, 'dishes'>) {
 export function RestaurantCard({ restaurant }: { restaurant: RestaurantListItem }) {
     const t = useTranslations('restaurants.card');
     const locale = useLocale();
+    const lang = contentLang(locale);
     const dish = signatureDish(restaurant);
     const price = formatPriceRange(restaurant.priceMin, restaurant.priceMax, locale);
 
@@ -28,9 +29,11 @@ export function RestaurantCard({ restaurant }: { restaurant: RestaurantListItem 
             />
             <div className="flex flex-1 flex-col gap-2 px-6 py-4">
                 <div>
-                    <Tag tone="brand">{restaurant.district.name}</Tag>
+                    <Tag tone="brand">
+                        <span lang={lang}>{restaurant.district.name}</span>
+                    </Tag>
                 </div>
-                <h2 lang={contentLang(locale)} className="text-lg/[26px] font-semibold text-ink">
+                <h2 lang={lang} className="text-lg/[26px] font-semibold text-ink">
                     <Link
                         href={`/quan-an/${encodeURIComponent(restaurant.slug)}`}
                         className="after:absolute after:inset-0 hover:text-ink-brand focus-visible:outline-none"
@@ -43,7 +46,7 @@ export function RestaurantCard({ restaurant }: { restaurant: RestaurantListItem 
                         <UtensilsCrossed aria-hidden="true" size={16} className="shrink-0 text-ink-brand" />
                         <span>
                             <span className="sr-only">{t('signatureDish')} </span>
-                            {dish.name}
+                            <span lang={lang}>{dish.name}</span>
                         </span>
                     </p>
                 ) : null}

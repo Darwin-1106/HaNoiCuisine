@@ -77,6 +77,7 @@ describe('RestaurantsPage', () => {
         );
         expect(first.getByText('Hai Bà Trưng')).toBeInTheDocument();
         expect(first.getByText('Phở bò')).toBeInTheDocument();
+        expect(cards[0].querySelector('[lang]')).toBeNull();
         expect(first.getByText('50.000đ – 80.000đ')).toBeInTheDocument();
         expect(first.getByRole('img', { name: 'Ảnh quán Phở Thìn Lò Đúc' })).toBeInTheDocument();
         expect(within(cards[1]).getByText('Chưa có giá')).toBeInTheDocument();
@@ -253,6 +254,11 @@ describe('RestaurantsPage', () => {
         expect(within(first).getByRole('img', { name: 'Photo of Phở Thìn Lò Đúc' })).toBeInTheDocument();
         expect(within(first).getByText('50,000 VND – 80,000 VND')).toBeInTheDocument();
         expect(within(first).getByText('Featured dish:')).toHaveClass('sr-only');
+        expect(within(first).getByText('Featured dish:').closest('[lang]')).toBeNull();
+        expect(within(first).getByText('Phở bò')).toHaveAttribute('lang', 'vi');
+        expect(within(first).getByText('Hai Bà Trưng')).toHaveAttribute('lang', 'vi');
+        expect(within(first).getByRole('heading', { level: 2, name: 'Phở Thìn Lò Đúc' })).toHaveAttribute('lang', 'vi');
+        expect(within(first).getByText('50,000 VND – 80,000 VND').closest('[lang]')).toBeNull();
         expect(within(second).getByText('No price yet')).toBeInTheDocument();
 
         const pagination = within(screen.getByRole('navigation', { name: 'Pagination' }));
