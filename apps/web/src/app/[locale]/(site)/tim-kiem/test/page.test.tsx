@@ -75,7 +75,7 @@ describe('SearchPage', () => {
 
     it('renders grouped results with counts and detail links', async () => {
         searchMock.mockResolvedValue(results);
-        await renderPage({ q: ' phở ' });
+        const { container } = await renderPage({ q: ' phở ' });
 
         expect(searchMock).toHaveBeenCalledExactlyOnceWith('phở');
         expect(screen.getByRole('searchbox')).toHaveValue('phở');
@@ -96,6 +96,7 @@ describe('SearchPage', () => {
         const articles = group('Cẩm nang');
         expect(within(articles).getByText('0 kết quả')).toBeInTheDocument();
         expect(within(articles).getByText('Không có kết quả.')).toBeInTheDocument();
+        expect(container.querySelector('[lang]')).toBeNull();
     });
 
     it('links "Xem thêm" to list pages that support q, encoding the query', async () => {
@@ -181,6 +182,28 @@ describe('SearchPage', () => {
             'href',
             `/en/cam-nang?q=${encodeURIComponent('phở')}`,
         );
+    });
+
+    it('marks Vietnamese result names with lang="vi" on English pages, but not the interface', async () => {
+        searchMock.mockResolvedValue({
+            ...results,
+            articles: [{ title: 'Mẹo đi ăn phố cổ', slug: 'meo-di-an-pho-co' }],
+        });
+        await renderPage({ q: 'phở' }, 'en');
+
+        for (const name of [
+            'Cà phê Giảng',
+            'Phở Thìn Lò Đúc',
+            'Phở bò',
+            'Cách nấu phở bò Hà Nội',
+            'Mẹo đi ăn phố cổ',
+        ]) {
+            expect(screen.getByText(name)).toHaveAttribute('lang', 'vi');
+        }
+        expect(screen.getByRole('link', { name: 'Phở bò' })).not.toHaveAttribute('lang');
+        expect(screen.getByRole('heading', { level: 2, name: 'Restaurants' }).closest('[lang]')).toBeNull();
+        expect(screen.getByText('5 results').closest('[lang]')).toBeNull();
+        expect(screen.getByRole('link', { name: 'More restaurants' }).querySelector('[lang]')).toBeNull();
     });
 
     it('shows the English prompt, empty and error states', async () => {
