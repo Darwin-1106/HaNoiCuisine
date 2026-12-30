@@ -10,6 +10,7 @@ import { buttonClasses } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
 import { PageHeader } from '@/components/ui/page-header';
 import { EmptyState, ErrorState } from '@/components/ui/states';
+import { contentLang } from '@/i18n/content';
 import { resolveLocale, type LocaleParams } from '@/i18n/locale';
 import { Link } from '@/i18n/navigation';
 import { localizedPath } from '@/i18n/paths';
@@ -109,7 +110,7 @@ function SearchForm({ q, locale }: { q?: string; locale: Locale }) {
     );
 }
 
-function ResultGroup({ group, q }: { group: Group; q: string }) {
+function ResultGroup({ group, q, lang }: { group: Group; q: string; lang?: Locale }) {
     const t = useTranslations('search');
     const Icon = group.icon;
     const headingId = `nhom-${group.key}`;
@@ -135,7 +136,7 @@ function ResultGroup({ group, q }: { group: Group; q: string }) {
                                 href={`${group.detailBase}/${encodeURIComponent(hit.slug)}`}
                                 className="flex items-center justify-between gap-3 rounded-md py-3 text-base/[26px] text-ink hover:text-ink-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                             >
-                                {hit.label}
+                                <span lang={lang}>{hit.label}</span>
                                 <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-ink-muted" />
                             </Link>
                         </li>
@@ -157,7 +158,7 @@ function ResultGroup({ group, q }: { group: Group; q: string }) {
     );
 }
 
-function Results({ q, results }: { q: string; results: SearchResults | null }) {
+function Results({ q, results, lang }: { q: string; results: SearchResults | null; lang?: Locale }) {
     const t = useTranslations('search.results');
 
     if (!results) {
@@ -182,7 +183,7 @@ function Results({ q, results }: { q: string; results: SearchResults | null }) {
             </p>
             <div className="grid gap-6 md:grid-cols-2">
                 {groups.map((group) => (
-                    <ResultGroup key={group.key} group={group} q={q} />
+                    <ResultGroup key={group.key} group={group} q={q} lang={lang} />
                 ))}
             </div>
         </div>
@@ -201,7 +202,7 @@ export default async function SearchPage({ params, searchParams }: PageProps) {
                 <SearchForm q={q} locale={locale} />
             </PageHeader>
             {q ? (
-                <Results q={q} results={results} />
+                <Results q={q} results={results} lang={contentLang(locale)} />
             ) : (
                 <EmptyState title={t('prompt.title')}>{t('prompt.message')}</EmptyState>
             )}
