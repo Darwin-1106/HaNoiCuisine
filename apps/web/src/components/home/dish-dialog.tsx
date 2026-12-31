@@ -6,6 +6,7 @@ import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { useLocale, useTranslations } from 'next-intl';
 import { createPortal } from 'react-dom';
 import { buttonClasses } from '@/components/ui/button';
+import { contentLang } from '@/i18n/content';
 import { Link } from '@/i18n/navigation';
 import { formatBestMonths } from '@/lib/format';
 import { dishEyebrow, dishHref, restaurantsForDishHref, seasonLabel, type HomeDish } from './home-data';
@@ -22,6 +23,7 @@ export function DishDialog({ dish, onClose }: DishDialogProps) {
     const t = useTranslations('home.dialog');
     const tDish = useTranslations('home.dish');
     const locale = useLocale();
+    const lang = contentLang(locale);
 
     useEffect(() => {
         closeRef.current?.focus();
@@ -92,7 +94,11 @@ export function DishDialog({ dish, onClose }: DishDialogProps) {
                 <div className="flex items-start justify-between gap-4">
                     <div className="flex flex-col gap-2">
                         <p className="text-eyebrow font-medium text-ink-brand uppercase">{dishEyebrow(dish, tDish)}</p>
-                        <h2 id="dish-dialog-title" className="font-serif text-heading-s text-ink lg:text-heading">
+                        <h2
+                            id="dish-dialog-title"
+                            lang={lang}
+                            className="font-serif text-heading-s text-ink lg:text-heading"
+                        >
                             {dish.name}
                         </h2>
                     </div>
@@ -108,7 +114,7 @@ export function DishDialog({ dish, onClose }: DishDialogProps) {
                 </div>
 
                 {dish.description ? (
-                    <p id="dish-dialog-description" className="text-base/[26px] text-ink-secondary">
+                    <p id="dish-dialog-description" lang={lang} className="text-base/[26px] text-ink-secondary">
                         {dish.description}
                     </p>
                 ) : null}

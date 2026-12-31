@@ -2,9 +2,10 @@
 'use client';
 
 import { ArrowRight } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState, type FocusEvent } from 'react';
 import { buttonClasses } from '@/components/ui/button';
+import { contentLang } from '@/i18n/content';
 import { DishDialog } from './dish-dialog';
 import { DishPicker } from './dish-picker';
 import { dishEyebrow, type HomeDish } from './home-data';
@@ -20,6 +21,7 @@ export function HomeDishes({ dishes, initialIndex }: HomeDishesProps) {
     const detailButtonRef = useRef<HTMLButtonElement>(null);
     const dish = dishes[selected];
     const t = useTranslations('home.dish');
+    const lang = contentLang(useLocale());
 
     const onBlur = (event: FocusEvent<HTMLDivElement>) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
@@ -56,7 +58,7 @@ export function HomeDishes({ dishes, initialIndex }: HomeDishesProps) {
                     {dishEyebrow(dish, t)}
                     <span aria-hidden="true" className="hidden h-px w-14 bg-line-strong lg:block" />
                 </p>
-                <h2 id="mon-dang-chon" className="font-serif text-display-s text-ink lg:text-display">
+                <h2 id="mon-dang-chon" lang={lang} className="font-serif text-display-s text-ink lg:text-display">
                     {dish.name}
                 </h2>
                 <button
