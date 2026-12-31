@@ -2,9 +2,10 @@
 'use client';
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { contentLang } from '@/i18n/content';
 import { PICKER_PAGE_SIZE, type HomeDish } from './home-data';
 
 type DishPickerProps = { dishes: HomeDish[]; selected: number; onSelect: (index: number) => void };
@@ -43,6 +44,7 @@ export function DishPicker({ dishes, selected, onSelect }: DishPickerProps) {
     const pendingFocus = useRef<number | null>(null);
     const stripRef = useRef<HTMLDivElement>(null);
     const t = useTranslations('home.picker');
+    const lang = contentLang(useLocale());
     const tabStop = Math.floor(selected / PICKER_PAGE_SIZE) === page ? selected : page * PICKER_PAGE_SIZE;
 
     useEffect(() => {
@@ -144,7 +146,9 @@ export function DishPicker({ dishes, selected, onSelect }: DishPickerProps) {
                                 } ${inPage ? '' : 'lg:hidden'}`}
                             >
                                 <PlateThumb dish={dish} />
-                                <span className="font-serif text-title text-ink">{dish.name}</span>
+                                <span lang={lang} className="font-serif text-title text-ink">
+                                    {dish.name}
+                                </span>
                             </button>
                         );
                     })}
