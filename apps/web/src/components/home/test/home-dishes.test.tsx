@@ -225,7 +225,40 @@ describe('HomeDishes', () => {
         expect(screen.getByRole('region', { name: 'Bàn xoay món ăn' })).toBeInTheDocument();
     });
 
+    it('leaves dish names and descriptions without a lang attribute on Vietnamese pages', async () => {
+        const { user } = renderShowcase();
+
+        await user.click(screen.getByRole('button', { name: 'Xem chi tiết Phở bò' }));
+
+        expect(screen.getByRole('dialog', { name: 'Phở bò' })).toBeInTheDocument();
+        expect(document.body.querySelector('[lang]')).toBeNull();
+    });
+
     describe('in English', () => {
+        it('marks dish names and the description with lang="vi", but not the interface', async () => {
+            const { user } = renderShowcase(0, dishes, 'en');
+
+            const section = screen.getByRole('region', { name: 'Phở bò' });
+            expect(within(section).getByRole('heading', { level: 2, name: 'Phở bò' })).toHaveAttribute('lang', 'vi');
+            expect(within(section).getByText('Seasonal dish · Winter').closest('[lang]')).toBeNull();
+            for (const name of ['Phở bò', 'Bún chả', 'Chả cá', 'Bánh cuốn', 'Cốm làng Vòng']) {
+                expect(within(radio(name)).getByText(name)).toHaveAttribute('lang', 'vi');
+                expect(radio(name)).not.toHaveAttribute('lang');
+            }
+            expect(screen.getByRole('radiogroup', { name: 'What would you like to eat today?' })).not.toHaveAttribute(
+                'lang',
+            );
+
+            await user.click(screen.getByRole('button', { name: 'View details of Phở bò' }));
+
+            const dialog = screen.getByRole('dialog', { name: 'Phở bò' });
+            expect(dialog).not.toHaveAttribute('lang');
+            expect(within(dialog).getByRole('heading', { level: 2, name: 'Phở bò' })).toHaveAttribute('lang', 'vi');
+            expect(within(dialog).getByText(phoBo.description ?? '')).toHaveAttribute('lang', 'vi');
+            expect(within(dialog).getByText('Best in').closest('[lang]')).toBeNull();
+            expect(within(dialog).getByRole('link', { name: 'View dish page' }).closest('[lang]')).toBeNull();
+        });
+
         it('translates the table, eyebrow, picker and paging while keeping dish names', async () => {
             const { user } = renderShowcase(1, dishes, 'en');
 
